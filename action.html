@@ -3,10 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Withdrawal Status</title>
+    <title>Withdrawal Action & Payment Details</title>
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --bg-page: #f5f6f7;
+            --bg-card: #ffffff;
+            --text-primary: #111315;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --border-subtle: #e5e7eb;
+            --btn-circle-bg: #f1f3f5;
+            --btn-circle-hover: #e5e7eb;
+            --accent-navy: #0b3c5d;
+            --accent-navy-hover: #082d46;
+            --accent-rust: #b85042;
+            --accent-rust-hover: #9f4134;
+            --clock-ring: #9ec5d8;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -20,8 +36,8 @@
         }
 
         body {
-            background-color: #0b0b0d;
-            color: #ffffff;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
             display: flex;
             justify-content: center;
             align-items: stretch;
@@ -32,260 +48,406 @@
         img,
         video,
         picture,
-        svg:not(.nav-btn svg),
+        svg:not(.circle-btn svg),
         iframe {
             max-width: 100%;
             height: auto;
         }
 
-        .media-full {
+        .screen-container {
             width: 100%;
-            height: auto;
-            display: block;
-            object-fit: cover;
-            border-radius: 14px;
-        }
-
-        .receipt-card {
-            width: 100%;
-            max-width: 640px;
+            max-width: 540px;
             min-height: 100vh;
-            background: #0d0d10;
-            padding: 20px 24px 32px;
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
-            border: 1px solid #1e1e24;
+            background-color: var(--bg-card);
+            padding: 20px 22px 32px;
             display: flex;
             flex-direction: column;
+            position: relative;
         }
 
-        @media (min-width: 680px) {
+        @media (min-width: 600px) {
             body {
-                padding: 20px;
+                padding: 24px 16px;
                 align-items: flex-start;
             }
 
-            .receipt-card {
-                min-height: auto;
+            .screen-container {
+                min-height: 760px;
                 border-radius: 24px;
+                border: 1px solid var(--border-subtle);
+                box-shadow: 0 14px 36px rgba(17, 19, 21, 0.08);
             }
         }
 
-        /* Top Navigation Bar (< | Title | ...) */
-        .top-bar {
-            display: grid;
-            grid-template-columns: 36px 1fr 36px;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 24px;
+        .view-panel {
+            display: none;
+            flex: 1;
+            flex-direction: column;
         }
 
-        .nav-btn {
-            width: 36px;
-            height: 36px;
-            border: none;
-            background: transparent;
-            color: #ffffff;
+        .view-panel.active {
+            display: flex;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .circle-btn {
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
-            cursor: pointer;
+            border: none;
+            background-color: var(--btn-circle-bg);
+            color: var(--text-primary);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.18s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.18s ease, transform 0.12s ease;
         }
 
-        .nav-btn:hover {
-            background-color: #1b1b20;
+        .circle-btn:hover {
+            background-color: var(--btn-circle-hover);
         }
 
-        .nav-btn:active {
-            background-color: #26262e;
+        .circle-btn:active {
+            transform: scale(0.96);
         }
 
-        .top-title {
-            text-align: center;
-            font-size: 16px;
-            font-weight: 600;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* Center Profile / Account Avatar & Transaction Summary */
-        .tx-hero {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            margin-bottom: 28px;
-        }
-
-        .profile-avatar-wrap {
-            position: relative;
-            width: 64px;
-            height: 64px;
+        .profile-badge {
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
-            background-color: #1f2937;
-            border: 2px solid #2e7d32;
+            background-color: #eef2f6;
+            border: 1.5px solid #cbd5e1;
             overflow: hidden;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 14px;
+            flex-shrink: 0;
         }
 
-        .profile-avatar-wrap img {
+        .profile-badge img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
         }
 
-        .profile-avatar-fallback {
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: 600;
+        .profile-badge-fallback {
+            color: var(--accent-navy);
+            font-size: 15px;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
             justify-content: center;
         }
 
-        .tx-destination {
-            font-size: 16px;
+        .top-user-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .top-user-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .top-user-time {
+            font-size: 13px;
             font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 3px;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* View 1: Next Steps / Action View */
+        .clock-emblem-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 12px 0 28px;
+        }
+
+        .clock-emblem {
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            border: 6px solid var(--clock-ring);
+            background-color: #ffffff;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clock-hand-hour {
+            position: absolute;
+            width: 2.5px;
+            height: 20px;
+            background-color: #374151;
+            border-radius: 2px;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-38deg);
+        }
+
+        .clock-hand-minute {
+            position: absolute;
+            width: 2.5px;
+            height: 27px;
+            background-color: #374151;
+            border-radius: 2px;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(52deg);
+        }
+
+        .clock-hand-second {
+            position: absolute;
+            width: 1.8px;
+            height: 25px;
+            background-color: #c94a4a;
+            border-radius: 2px;
+            top: 50%;
+            left: 50%;
+            transform-origin: top center;
+            transform: translateX(-50%) rotate(22deg);
+        }
+
+        .clock-center-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #111315;
+            z-index: 2;
+        }
+
+        .heading-xl {
+            font-size: 32px;
+            line-height: 1.18;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 14px;
+        }
+
+        .lead-copy {
+            font-size: 16px;
+            line-height: 1.48;
+            color: var(--text-primary);
+            margin-bottom: 24px;
             word-break: break-word;
         }
 
-        .tx-subaccount {
-            font-size: 13px;
-            color: #9ca3af;
-            margin-bottom: 18px;
+        .section-heading-sm {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 14px;
         }
 
-        .tx-amount {
-            font-size: 40px;
-            font-weight: 600;
-            color: #ffffff;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-            margin-bottom: 8px;
-        }
-
-        .tx-time {
-            font-size: 14px;
-            color: #9ca3af;
-        }
-
-        /* Status Explanation Box */
-        .reason-box {
-            background-color: #18181c;
-            border: 1px solid #26262d;
-            border-radius: 18px;
-            padding: 20px 18px;
-            text-align: center;
+        .steps-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
             margin-bottom: 24px;
         }
 
-        .reason-dots {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background-color: #6b7280;
-            color: #18181c;
-            font-size: 11px;
-            margin-bottom: 10px;
+        .step-item {
+            display: grid;
+            grid-template-columns: 24px 1fr;
+            gap: 12px;
+            align-items: start;
         }
 
-        .reason-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 8px;
+        .step-num {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.45;
         }
 
-        .reason-text {
-            font-size: 13.5px;
-            color: #9ca3af;
-            line-height: 1.55;
+        .step-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.4;
+            margin-bottom: 3px;
         }
 
-        /* Compact Details List */
-        .details-box {
-            background-color: #141418;
-            border: 1px solid #222228;
-            border-radius: 18px;
-            padding: 14px 18px;
-            margin-bottom: 22px;
+        .step-desc {
+            font-size: 14.5px;
+            line-height: 1.48;
+            color: var(--text-secondary);
+            word-break: break-word;
         }
 
-        .detail-row {
+        .meta-summary-card {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .meta-summary-row {
             display: flex;
             justify-content: space-between;
-            align-items: baseline;
-            gap: 14px;
-            padding: 9px 0;
-            border-bottom: 1px solid #1e1e24;
-            font-size: 13.5px;
+            gap: 12px;
         }
 
-        .detail-row:last-child {
-            border-bottom: none;
-        }
-
-        .detail-key {
-            color: #9ca3af;
-            flex-shrink: 0;
-        }
-
-        .detail-val {
-            color: #f3f4f6;
-            font-weight: 500;
+        .meta-summary-row span:last-child {
+            font-weight: 600;
+            color: var(--text-primary);
             text-align: right;
             word-break: break-word;
         }
 
-        /* Bottom Status Pill Button */
-        .status-pill-btn {
+        .primary-cta-btn {
             width: 100%;
-            padding: 14px 20px;
-            border-radius: 999px;
-            font-size: 15px;
-            font-weight: 600;
-            text-align: center;
-            display: block;
-            margin-bottom: 20px;
-        }
-
-        .status-pill-btn.status-pending {
-            background-color: #1f2937;
-            color: #f9fafb;
-            border: 1px solid #374151;
-        }
-
-        .status-pill-btn.status-completed {
-            background-color: #2e7d32;
+            padding: 16px 20px;
+            border-radius: 10px;
+            border: none;
+            background-color: var(--accent-navy);
             color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s ease;
+            margin-top: auto;
+        }
+
+        .primary-cta-btn:hover {
+            background-color: var(--accent-navy-hover);
+        }
+
+        /* View 2: Payment Details View */
+        .details-title {
+            font-size: 32px;
+            line-height: 1.18;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+        }
+
+        .details-amount {
+            font-size: 40px;
+            line-height: 1.15;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .details-date-line {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .details-timing-note {
+            font-size: 15px;
+            line-height: 1.45;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .field-list {
+            border-top: 1px solid var(--border-subtle);
+            margin-bottom: 28px;
+        }
+
+        .field-row {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .field-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .field-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            word-break: break-word;
+        }
+
+        .cancel-cta-btn {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 10px;
+            border: none;
+            background-color: var(--accent-rust);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s ease;
+            margin-top: auto;
+        }
+
+        .cancel-cta-btn:hover {
+            background-color: var(--accent-rust-hover);
+        }
+
+        .action-feedback {
+            margin-top: 10px;
+            font-size: 13px;
+            text-align: center;
+            color: var(--text-secondary);
+            min-height: 18px;
         }
 
         /* Footer Help Section */
         .footer-help {
-            margin-top: auto;
-            padding-top: 20px;
-            border-top: 1px solid #222228;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-subtle);
             text-align: center;
             font-size: 12px;
-            color: #9ca3af;
+            color: var(--text-muted);
             line-height: 1.5;
         }
 
         .footer-help a {
-            color: #4ade80;
-            font-weight: 500;
+            color: var(--accent-navy);
+            font-weight: 600;
             text-decoration: none;
             cursor: pointer;
         }
@@ -295,81 +457,149 @@
         }
 
         .call-charges {
-            color: #6b7280;
+            color: #9ca3af;
             margin-top: 4px;
         }
     </style>
 </head>
 <body>
 
-    <div class="receipt-card">
-        <!-- Top Navigation Bar -->
-        <div class="top-bar">
-            <button type="button" class="nav-btn" onclick="goBackSafe()" aria-label="Go back">
-                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-            </button>
-            <div class="top-title" id="top-page-title">Withdrawal Status</div>
-            <button type="button" class="nav-btn" onclick="closeToDashboard()" aria-label="Close">
-                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
-        </div>
+    <div class="screen-container">
+        <!-- VIEW 1: NEXT STEPS / WITHDRAWAL ACTION VIEW -->
+        <section id="view-next-steps" class="view-panel active" aria-label="Next Steps">
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <div class="profile-badge" id="profile-avatar-wrap">
+                        <img id="account-profile-img" alt="Account Profile" style="display: none;">
+                        <span class="profile-badge-fallback" id="account-profile-fallback"><i class="fa-solid fa-user"></i></span>
+                    </div>
+                    <div class="top-user-meta">
+                        <span class="top-user-label" id="top-dest-type-label">Withdrawal Destination</span>
+                        <span class="top-user-time" id="hero-time">Just now</span>
+                    </div>
+                </div>
 
-        <!-- Profile Avatar + Destination + Amount + Time -->
-        <div class="tx-hero">
-            <div class="profile-avatar-wrap" id="profile-avatar-wrap">
-                <img id="account-profile-img" alt="Account Profile" style="display: none;">
-                <span class="profile-avatar-fallback" id="account-profile-fallback"><i class="fa-solid fa-user"></i></span>
+                <button type="button" class="circle-btn" onclick="closeToDashboard()" aria-label="Close to dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
             </div>
-            <div class="tx-destination" id="display-destination">External Account</div>
-            <div class="tx-subaccount" id="display-from">Primary Balance</div>
-            <div class="tx-amount" id="hero-amount">$0.00</div>
-            <div class="tx-time" id="hero-time">Just now</div>
-        </div>
 
-        <!-- Status Explanation Card -->
-        <div class="reason-box">
-            <div class="reason-dots"><i class="fa-solid fa-ellipsis"></i></div>
-            <div class="reason-title" id="reason-title">Why is this pending?</div>
-            <p class="reason-text" id="reason-text">
-                Your withdrawal of <strong id="reason-amount">$0.00 USD</strong> at <strong id="reason-time">Just now</strong> to <strong id="reason-dest">External Account</strong> is awaiting confirmation. FDIC pass-through insurance applies specifically to money held in Cash App. FDIC insurance requires activation and incurs a $19 charge per tax withdrawal.
+            <div class="clock-emblem-wrap">
+                <div class="clock-emblem" aria-hidden="true">
+                    <span class="clock-hand-hour"></span>
+                    <span class="clock-hand-minute"></span>
+                    <span class="clock-hand-second"></span>
+                    <span class="clock-center-dot"></span>
+                </div>
+            </div>
+
+            <h1 class="heading-xl" id="next-steps-title">Next Steps</h1>
+            <p class="lead-copy" id="next-steps-lead">
+                Your <strong id="display-destination">External Account</strong> has been added and is ready for payments.
             </p>
-        </div>
 
-        <!-- Details -->
-        <div class="details-box">
-            <div class="detail-row">
-                <span class="detail-key">Trade No.</span>
-                <span class="detail-val" id="display-tradeno">---</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-key">Amount</span>
-                <span class="detail-val" id="display-amount">$0.00 USD</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-key">Transaction Time</span>
-                <span class="detail-val" id="display-submission-date">---</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-key">Type</span>
-                <span class="detail-val" id="display-type">Withdrawals</span>
-            </div>
-            <div class="detail-row" id="destination-row">
-                <span class="detail-key" id="destination-label">Withdraw To</span>
-                <span class="detail-val" id="detail-destination">Loading...</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-key">After Balance</span>
-                <span class="detail-val" id="display-after-balance">---</span>
-            </div>
-        </div>
+            <h2 class="section-heading-sm">Finish verifying to enable transfers:</h2>
 
-        <!-- Status Pill -->
-        <span class="status-pill-btn status-pending" id="display-status">Pending</span>
+            <ol class="steps-list">
+                <li class="step-item">
+                    <span class="step-num">1.</span>
+                    <div>
+                        <div class="step-title">Wait for two temporary deposits of less than $1</div>
+                        <div class="step-desc" id="step-1-desc">
+                            We will send these deposits to your <span id="step-1-dest">External Account</span> in 7-24 hours.
+                        </div>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <span class="step-num">2.</span>
+                    <div>
+                        <div class="step-title">Verify the deposit amounts</div>
+                        <div class="step-desc" id="step-2-desc">
+                            Sign in to verify account that carries your identity make two small deposits of $710 and $85 from that account to yours using your personal address on account. Once verified, you can transfer to and from this destination (<span id="step-2-target">External Account</span>).
+                        </div>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="meta-summary-card">
+                <div class="meta-summary-row">
+                    <span>Amount</span>
+                    <span id="next-steps-amount">$0.00</span>
+                </div>
+                <div class="meta-summary-row">
+                    <span id="next-steps-dest-label">Withdraw To</span>
+                    <span id="next-steps-dest-val">External Account</span>
+                </div>
+                <div class="meta-summary-row">
+                    <span>Status</span>
+                    <span id="next-steps-status">Pending</span>
+                </div>
+            </div>
+
+            <button type="button" class="primary-cta-btn" id="btn-go-payment-details" onclick="openPaymentDetailsView()">
+                Go to payment details
+            </button>
+        </section>
+
+        <!-- VIEW 2: PAYMENT DETAILS VIEW -->
+        <section id="view-payment-details" class="view-panel" aria-label="Payment details">
+            <div class="top-bar">
+                <button type="button" class="circle-btn" onclick="openNextStepsView()" aria-label="Back to Next Steps">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+
+                <button type="button" class="circle-btn" onclick="closeToDashboard()" aria-label="Close to dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <h1 class="details-title" id="details-page-title">Payment details</h1>
+            <div class="details-amount" id="details-amount">$0.00</div>
+
+            <div class="details-date-line" id="details-scheduled-date">Pay on Tuesday, December 8, 2026</div>
+            <p class="details-timing-note" id="details-timing-note">
+                Most bank accounts update within 3 days, but the exact timing depends on your bank. Applicable tax charges are also included in this transfer.
+            </p>
+
+            <div class="field-list">
+                <div class="field-row">
+                    <div class="field-label" id="pay-to-label">Pay to</div>
+                    <div class="field-value" id="detail-pay-to">External Account</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Pay from</div>
+                    <div class="field-value" id="detail-pay-from">Primary Balance</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Tax charge</div>
+                    <div class="field-value">Included</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Status</div>
+                    <div class="field-value">
+                        <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+                        <span id="detail-status">Pending</span>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Confirmation code</div>
+                    <div class="field-value" id="detail-confirmation-code">---</div>
+                </div>
+            </div>
+
+            <button type="button" class="cancel-cta-btn" id="btn-cancel-payment" onclick="handleCancelPayment()">
+                Cancel
+            </button>
+            <div class="action-feedback" id="payment-action-feedback"></div>
+        </section>
 
         <!-- Footer Help Section -->
         <div class="footer-help">
@@ -381,23 +611,37 @@
 
     <script>
         const FALLBACK_DASHBOARD_URL = 'dashboard.html';
-        const FDIC_PENDING_NOTICE =
-            'FDIC pass-through insurance applies specifically to money held in Cash App. FDIC insurance requires activation and incurs a $179 charge per tax withdrawal.';
 
-        function goBackSafe() {
-            const sameOriginReferrer =
-                document.referrer &&
-                document.referrer.startsWith(window.location.origin);
+        function openPaymentDetailsView() {
+            document.getElementById('view-next-steps').classList.remove('active');
+            document.getElementById('view-payment-details').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
-            if (sameOriginReferrer && window.history.length > 1) {
-                window.history.back();
-                return;
-            }
-            window.location.href = FALLBACK_DASHBOARD_URL;
+        function openNextStepsView() {
+            document.getElementById('view-payment-details').classList.remove('active');
+            document.getElementById('view-next-steps').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function closeToDashboard() {
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.postMessage({ type: 'CLOSE_ACTION_MODAL' }, '*');
+                } catch (_) {}
+            }
+
             window.location.href = FALLBACK_DASHBOARD_URL;
+        }
+
+        function handleCancelPayment() {
+            const feedbackEl = document.getElementById('payment-action-feedback');
+            const statusEl = document.getElementById('detail-status');
+            const nextStatusEl = document.getElementById('next-steps-status');
+
+            statusEl.innerText = 'Cancellation Requested';
+            nextStatusEl.innerText = 'Cancellation Requested';
+            feedbackEl.innerText = 'Cancellation request recorded for this transaction.';
         }
 
         function openTawkSupport(event) {
@@ -468,6 +712,54 @@
                 if (parsed) return parsed;
             }
             return {};
+        }
+
+        function resolveClientTransactionId(params, savedIntent, amountVal, destinationVal, rawDate) {
+            const candidates = [
+                params.txId,
+                params.transactionId,
+                params.transaction_id,
+                params.clientTxId,
+                params.client_tx_id,
+                params.id,
+                params.confirmation,
+                params.confirmationCode,
+                params.ref,
+                params.tradeno,
+                savedIntent.transactionId,
+                savedIntent.transaction_id,
+                savedIntent.txId,
+                savedIntent.clientTxId,
+                savedIntent.client_tx_id,
+                savedIntent.id,
+                savedIntent.confirmationCode,
+                savedIntent.confirmation,
+                savedIntent.ref,
+                savedIntent.tradeNo
+            ];
+
+            for (const candidate of candidates) {
+                if (candidate !== undefined && candidate !== null && String(candidate).trim() !== '') {
+                    return String(candidate).trim();
+                }
+            }
+
+            const seed = `${String(amountVal)}|${String(destinationVal)}|${String(rawDate || '')}`;
+            const storageKey = `txConfirmCode_${btoa(unescape(encodeURIComponent(seed))).slice(0, 32)}`;
+            try {
+                const existing = localStorage.getItem(storageKey);
+                if (existing && existing.trim()) return existing.trim();
+            } catch (_) {}
+
+            let hash = 0;
+            for (let i = 0; i < seed.length; i++) {
+                hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
+            }
+            const code = `TXN-${Math.abs(hash).toString(36).toUpperCase().padStart(6, '0')}`;
+            try {
+                localStorage.setItem(storageKey, code);
+            } catch (_) {}
+            return code;
         }
 
         function getLiveDashboardDate(params, savedIntent) {
@@ -638,19 +930,60 @@
             return `${month} ${day} at ${hours}:${mins} ${ampm}`;
         }
 
-        function renderWithdrawalStatus() {
+        function formatFullScheduledDate(dateObj) {
+            const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const months = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+            return `${weekdays[dateObj.getDay()]}, ${months[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
+        }
+
+        function detectWithdrawalMethod(destinationVal, params, savedIntent) {
+            const rawMethod = String(params.method || params.channel || savedIntent.method || savedIntent.channel || '').toLowerCase().trim();
+            const target = String(destinationVal || '').trim();
+
+            if (rawMethod.includes('tag') || target.startsWith('$')) {
+                return { kind: 'tag', label: 'Cash Tag', payToLabel: 'Pay to (Cash Tag)' };
+            }
+            if (
+                rawMethod.includes('link') ||
+                /^https?:\/\//i.test(target) ||
+                /^www\./i.test(target) ||
+                /\.[a-z]{2,}\//i.test(target)
+            ) {
+                return { kind: 'link', label: 'Payment Link', payToLabel: 'Pay to (Link)' };
+            }
+            if (
+                rawMethod.includes('address') ||
+                rawMethod.includes('wallet') ||
+                rawMethod.includes('crypto') ||
+                /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{14,}$/.test(target) ||
+                /^0x[a-fA-F0-9]{10,}$/.test(target)
+            ) {
+                return { kind: 'address', label: 'Wallet Address', payToLabel: 'Pay to (Address)' };
+            }
+            return { kind: 'bank', label: 'Bank Account', payToLabel: 'Pay to' };
+        }
+
+        function renderActionAndPaymentDetails() {
             const params = getQueryParams();
             const savedIntent = getSavedIntent();
 
             const amountVal = params.amount ?? savedIntent.amount ?? '0.00';
-            const destinationVal = String(params.bank || savedIntent.rawTarget || savedIntent.target || 'External Account');
+            const destinationVal = String(
+                params.bank ||
+                params.tag ||
+                params.link ||
+                params.address ||
+                params.destination ||
+                savedIntent.rawTarget ||
+                savedIntent.target ||
+                'External Account'
+            );
             const fromVal = String(params.from || savedIntent.from || savedIntent.source || 'Primary Balance');
-            const typeVal = String(params.type || savedIntent.type || 'Withdrawals');
-            const tradeNoVal = String(params.tradeno || savedIntent.tradeNo || ('261116' + Math.floor(100000 + Math.random() * 900000)));
             const statusVal = String(params.status || savedIntent.status || 'Pending');
-            const afterBalanceVal = String(params.after ?? savedIntent.afterBalance ?? '---');
 
-            // Account / Profile image from dashboard / intent / storage
             const profileImgUrl = getDashboardAccountImage(params, savedIntent);
             const imgEl = document.getElementById('account-profile-img');
             const fallbackEl = document.getElementById('account-profile-fallback');
@@ -671,16 +1004,18 @@
                 fallbackEl.style.display = 'inline-flex';
             }
 
-            // Live dashboard date/timestamp
             const rawDate = getLiveDashboardDate(params, savedIntent);
             const txDateObj = parseTransactionDate(rawDate);
             const shortTimeStr = formatShortDateTime(txDateObj);
-            const fullDateStr =
-                `${String(txDateObj.getDate()).padStart(2, '0')}/` +
-                `${String(txDateObj.getMonth() + 1).padStart(2, '0')}/` +
-                `${txDateObj.getFullYear()} ` +
-                `${String(txDateObj.getHours()).padStart(2, '0')}:` +
-                `${String(txDateObj.getMinutes()).padStart(2, '0')}`;
+            const scheduledDateStr = formatFullScheduledDate(txDateObj);
+
+            const confirmationCodeVal = resolveClientTransactionId(
+                params,
+                savedIntent,
+                amountVal,
+                destinationVal,
+                rawDate
+            );
 
             const cleanAmount = String(amountVal).replace(/[^0-9.-]/g, '');
             const num = parseFloat(cleanAmount);
@@ -688,52 +1023,30 @@
                 ? num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                 : String(amountVal);
 
-            const heroAmountText = `$${formattedNum}`;
-            const detailAmountText = `$${formattedNum} USD`;
+            const formattedAmount = `$${formattedNum}`;
+            const methodInfo = detectWithdrawalMethod(destinationVal, params, savedIntent);
 
-            document.getElementById('hero-amount').innerText = heroAmountText;
+            document.getElementById('top-dest-type-label').innerText = methodInfo.label;
             document.getElementById('hero-time').innerText = shortTimeStr;
             document.getElementById('display-destination').innerText = destinationVal;
-            document.getElementById('detail-destination').innerText = destinationVal;
-            document.getElementById('display-from').innerText = fromVal;
-            document.getElementById('display-amount').innerText = detailAmountText;
-            document.getElementById('display-submission-date').innerText = `${shortTimeStr} (${fullDateStr})`;
-            document.getElementById('display-tradeno').innerText = tradeNoVal;
-            document.getElementById('top-page-title').innerText = typeVal;
-            document.getElementById('display-type').innerText = typeVal;
-            document.getElementById('display-after-balance').innerText = afterBalanceVal;
+            document.getElementById('step-1-dest').innerText = destinationVal;
+            document.getElementById('step-2-target').innerText = destinationVal;
+            document.getElementById('next-steps-amount').innerText = formattedAmount;
+            document.getElementById('next-steps-dest-label').innerText = methodInfo.label;
+            document.getElementById('next-steps-dest-val').innerText = destinationVal;
+            document.getElementById('next-steps-status').innerText = statusVal;
 
-            const labelEl = document.getElementById('destination-label');
-            if (destinationVal.startsWith('bc1') || destinationVal.startsWith('1') || destinationVal.startsWith('3')) {
-                labelEl.innerText = 'Wallet Address';
-            } else if (destinationVal.startsWith('$')) {
-                labelEl.innerText = 'Cash Tag';
-            } else {
-                labelEl.innerText = 'Withdraw To';
-            }
-
-            const normalizedStatus = statusVal.toLowerCase();
-            const isCompleted = normalizedStatus === 'completed' || normalizedStatus === 'complete';
-            const statusEl = document.getElementById('display-status');
-            const reasonTitleEl = document.getElementById('reason-title');
-            const reasonTextEl = document.getElementById('reason-text');
-
-            statusEl.innerText = statusVal;
-            statusEl.classList.remove('status-pending', 'status-completed');
-
-            if (isCompleted) {
-                statusEl.classList.add('status-completed');
-                reasonTitleEl.innerText = 'Why is this complete?';
-                reasonTextEl.innerHTML = `Your withdrawal of <strong>${detailAmountText}</strong> at <strong>${shortTimeStr}</strong> has been confirmed and sent to <strong>${destinationVal}</strong>.`;
-            } else {
-                statusEl.classList.add('status-pending');
-                reasonTitleEl.innerText = 'Why is this pending?';
-                reasonTextEl.innerHTML = `Your withdrawal of <strong>${detailAmountText}</strong> at <strong>${shortTimeStr}</strong> to <strong>${destinationVal}</strong> is awaiting confirmation. ${FDIC_PENDING_NOTICE}`;
-            }
+            document.getElementById('details-amount').innerText = formattedAmount;
+            document.getElementById('details-scheduled-date').innerText = `Pay on ${scheduledDateStr}`;
+            document.getElementById('pay-to-label').innerText = methodInfo.payToLabel;
+            document.getElementById('detail-pay-to').innerText = destinationVal;
+            document.getElementById('detail-pay-from').innerText = fromVal;
+            document.getElementById('detail-status').innerText = statusVal;
+            document.getElementById('detail-confirmation-code').innerText = confirmationCodeVal;
         }
 
-        window.addEventListener('DOMContentLoaded', renderWithdrawalStatus);
-        window.addEventListener('storage', renderWithdrawalStatus);
+        window.addEventListener('DOMContentLoaded', renderActionAndPaymentDetails);
+        window.addEventListener('storage', renderActionAndPaymentDetails);
     </script>
 
     <!-- Tawk.to Live Chat Script Integration -->
