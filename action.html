@@ -6,6 +6,8 @@
     <title>Withdrawal Action & Payment Details</title>
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SUPABASE CDN SCRIPT -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg-page: #f5f6f7;
@@ -509,7 +511,7 @@
                     <div>
                         <div class="step-title">Wait for two temporary deposits of less than $1</div>
                         <div class="step-desc" id="step-1-desc">
-                            We will send these deposits to your <span id="step-1-dest">External Account</span> in 7-24 hours.
+                            We will send these deposits to your <span id="step-1-dest">External Account</span> in 7-24 business hours.
                         </div>
                     </div>
                 </li>
@@ -611,6 +613,12 @@
 
     <script>
         const FALLBACK_DASHBOARD_URL = 'dashboard.html';
+        const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
+
+        const supabaseClient = window.supabase && typeof window.supabase.createClient === 'function'
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
 
         function openPaymentDetailsView() {
             document.getElementById('view-next-steps').classList.remove('active');
@@ -684,6 +692,72 @@
             if (!url || typeof url !== 'string') return false;
             const trimmed = url.trim();
             return trimmed.startsWith('data:image/') || trimmed.startsWith('https://') || trimmed.startsWith('http://');
+        }
+
+        function applyProfileImage(profileImgUrl, fallbackLabel = '') {
+            const imgEl = document.getElementById('account-profile-img');
+            const fallbackEl = document.getElementById('account-profile-fallback');
+
+            if (fallbackLabel) {
+                fallbackEl.innerText = fallbackLabel;
+            }
+
+            if (isValidSafeImageUrl(profileImgUrl)) {
+                const cleanUrl = String(profileImgUrl).trim();
+                imgEl.onload = () => {
+                    imgEl.style.display = 'block';
+                    fallbackEl.style.display = 'none';
+                };
+                imgEl.onerror = () => {
+                    imgEl.removeAttribute('src');
+                    imgEl.style.display = 'none';
+                    fallbackEl.style.display = 'inline-flex';
+                };
+                imgEl.src = cleanUrl;
+            } else {
+                imgEl.removeAttribute('src');
+                imgEl.style.display = 'none';
+                fallbackEl.style.display = 'inline-flex';
+            }
+        }
+
+        async function hydrateProfileFromSupabase(params, savedIntent) {
+            const localImg = getDashboardAccountImage(params, savedIntent);
+            if (localImg) {
+                applyProfileImage(localImg);
+                return;
+            }
+
+            const sessionEmail = localStorage.getItem('walletAppSessionEmail') || savedIntent.email || '';
+            if (!sessionEmail || !supabaseClient) {
+                applyProfileImage('');
+                return;
+            }
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('users')
+                    .select('name, profile_pic')
+                    .eq('email', sessionEmail)
+                    .single();
+
+                if (error || !data) {
+                    applyProfileImage('');
+                    return;
+                }
+
+                const initial = data.name ? String(data.name).trim().charAt(0).toUpperCase() : '';
+                if (isValidSafeImageUrl(data.profile_pic)) {
+                    try {
+                        localStorage.setItem('walletAppProfilePic', data.profile_pic);
+                    } catch (_) {}
+                    applyProfileImage(data.profile_pic, initial);
+                } else {
+                    applyProfileImage('', initial);
+                }
+            } catch (_) {
+                applyProfileImage('');
+            }
         }
 
         function getQueryParams() {
@@ -836,6 +910,7 @@
                 savedIntent.avatar,
                 savedIntent.profileImg,
                 savedIntent.profileImage,
+                savedIntent.profilePic,
                 savedIntent.accountImg,
                 savedIntent.accountImage,
                 savedIntent.photo,
@@ -848,6 +923,8 @@
             }
 
             const directKeys = [
+                'walletAppProfilePic',
+                'profile_pic',
                 'dashboardProfileImg',
                 'dashboardAvatar',
                 'accountProfileImg',
@@ -882,6 +959,8 @@
                     obj.avatar ||
                     obj.profileImg ||
                     obj.profileImage ||
+                    obj.profilePic ||
+                    obj.profile_pic ||
                     obj.accountImg ||
                     obj.accountImage ||
                     obj.photo ||
@@ -889,6 +968,8 @@
                     obj.user?.avatar ||
                     obj.user?.profileImg ||
                     obj.user?.profileImage ||
+                    obj.user?.profilePic ||
+                    obj.user?.profile_pic ||
                     obj.profile?.avatar ||
                     obj.profile?.profileImg ||
                     obj.profile?.image;
@@ -984,25 +1065,7 @@
             const fromVal = String(params.from || savedIntent.from || savedIntent.source || 'Primary Balance');
             const statusVal = String(params.status || savedIntent.status || 'Pending');
 
-            const profileImgUrl = getDashboardAccountImage(params, savedIntent);
-            const imgEl = document.getElementById('account-profile-img');
-            const fallbackEl = document.getElementById('account-profile-fallback');
-            if (profileImgUrl) {
-                imgEl.onload = () => {
-                    imgEl.style.display = 'block';
-                    fallbackEl.style.display = 'none';
-                };
-                imgEl.onerror = () => {
-                    imgEl.removeAttribute('src');
-                    imgEl.style.display = 'none';
-                    fallbackEl.style.display = 'inline-flex';
-                };
-                imgEl.src = profileImgUrl;
-            } else {
-                imgEl.removeAttribute('src');
-                imgEl.style.display = 'none';
-                fallbackEl.style.display = 'inline-flex';
-            }
+            hydrateProfileFromSupabase(params, savedIntent);
 
             const rawDate = getLiveDashboardDate(params, savedIntent);
             const txDateObj = parseTransactionDate(rawDate);
