@@ -1021,9 +1021,8 @@ body { background-color: #000000; display: flex; justify-content: center; align-
                     </div>
 
                     <div class="biz-pills-row">
-                        <button type="button" class="biz-pill-btn" onclick="alert('Switch or copy $cashtag')">
+                        <button type="button" class="biz-pill-btn" onclick="copyCashtag()">
                             <span id="modal-profile-cashtag">$...</span>
-                            <span id="modal-top-cashtag" style="display:none;">$...</span>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </button>
                         <button type="button" class="biz-pill-btn" onclick="alert('Edit Business Profile')">Edit profile</button>
@@ -1211,8 +1210,7 @@ body { background-color: #000000; display: flex; justify-content: center; align-
         <div class="nav-badge" id="history-badge">0</div>
       </a>
     </div>
-    </div>
-    <script>
+       <script>
 // --- SUPABASE INITIALIZATION ---
 const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
@@ -1398,7 +1396,7 @@ function updateAllUI() {
 
 function openProfileModal() {
     const fallbackEmail = localStorage.getItem('walletAppSessionEmail') || '';
-    const fallbackName = fallbackEmail ? fallbackEmail.split('@')[0] : 'User';
+    const fallbackName = fallbackEmail ? fallbackEmail.split('@')[0] : 'Business Account';
     const fallbackTag = '$' + fallbackName;
 
     const name = userState && userState.name ? userState.name : (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1));
@@ -1408,13 +1406,24 @@ function openProfileModal() {
     updateAvatarElement('modal-profile-avatar', initial);
     document.getElementById('modal-profile-name').innerText = name;
     document.getElementById('modal-profile-cashtag').innerText = cashtag;
-    document.getElementById('modal-top-cashtag').innerText = cashtag;
+
+    const headingEl = document.getElementById('biz-settings-heading');
+    if (headingEl) {
+        headingEl.innerText = `${cashtag} settings`;
+    }
 
     document.getElementById('profile-modal').classList.add('active');
 }
 
 function closeProfileModal() {
     document.getElementById('profile-modal').classList.remove('active');
+}
+
+function copyCashtag() {
+    const tag = document.getElementById('modal-profile-cashtag')?.innerText || '';
+    if (!tag) return;
+    navigator.clipboard?.writeText(tag).catch(() => {});
+    alert(`Copied ${tag}`);
 }
 
 function selectTimeFilter(btnEl) {
@@ -1947,3 +1956,4 @@ function executeSend() {
 </script>
 </body>
 </html>
+    </div>
