@@ -391,74 +391,78 @@ body { background-color: #000000; display: flex; justify-content: center; align-
 }
 .tx-action-link-btn:active { background-color: #2c2c2e; }
 
-/* DARK PROFILE SHEET STYLES */
+/* BUSINESS PROFILE SHEET STYLES (MATCHING 549780.jpg PATTERN) */
 .profile-sheet-card {
-    background-color: #121212;
+    background-color: #050505;
     width: 100%;
     max-width: 420px;
-    height: 90vh;
+    height: 92vh;
     border-radius: 28px 28px 0 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     color: #ffffff;
-    border-top: 1px solid #2a2a2a;
+    border-top: 1px solid #242426;
     animation: slideUpSheet 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-.profile-sheet-header {
+.biz-top-nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 20px;
-    background-color: #121212;
+    padding: 18px 20px 10px 20px;
+    background-color: #050505;
 }
-.header-title-left {
+.biz-top-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 18px;
-    font-weight: 700;
+    gap: 18px;
+}
+.biz-icon-btn {
+    background: none;
+    border: none;
     color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    padding: 4px;
 }
 .profile-close-btn {
     background: none;
     border: none;
-    font-size: 24px;
+    font-size: 28px;
+    line-height: 1;
     cursor: pointer;
     color: #ffffff;
-    font-weight: 600;
+    font-weight: 400;
+    padding: 2px 6px;
 }
 .profile-sheet-body {
     flex: 1;
     overflow-y: auto;
-    padding: 0 16px 30px 16px;
+    padding: 8px 20px 36px 20px;
 }
-.profile-user-card {
-    background: #1c1c1e;
-    border-radius: 20px;
-    padding: 24px 20px;
-    text-align: center;
-    margin-bottom: 12px;
-    border: 1px solid #2c2c2e;
+.biz-hero-block {
+    text-align: left;
+    margin-bottom: 24px;
 }
 .profile-avatar-container {
     position: relative;
-    width: 72px;
-    height: 72px;
-    margin: 0 auto 12px auto;
+    width: 78px;
+    height: 78px;
+    margin: 0 0 16px 0;
     cursor: pointer;
 }
 .profile-hero {
-    width: 72px;
-    height: 72px;
+    width: 78px;
+    height: 78px;
     border-radius: 50%;
-    background-color: #ff69b4;
-    color: #fff;
+    background-color: #f4c430;
+    color: #000000;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 700;
     text-transform: uppercase;
     overflow: hidden;
@@ -468,78 +472,164 @@ body { background-color: #000000; display: flex; justify-content: center; align-
 .camera-badge {
     position: absolute;
     bottom: 0;
-    right: 0;
-    width: 26px;
-    height: 26px;
-    background-color: #00d632;
+    right: -2px;
+    width: 28px;
+    height: 28px;
+    background-color: #2c2c2e;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
-    border: 2px solid #1c1c1e;
+    color: #ffffff;
+    border: 2px solid #050505;
 }
 .profile-name-row {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-size: 20px;
+    justify-content: flex-start;
+    gap: 8px;
+    font-size: 28px;
     font-weight: 800;
+    letter-spacing: -0.5px;
     color: #ffffff;
-    margin-bottom: 2px;
+    margin-bottom: 14px;
 }
-.profile-cashtag-sub {
-    font-size: 14px;
-    color: #8e8e93;
-    font-weight: 600;
-    margin-bottom: 16px;
+.biz-briefcase-badge {
+    width: 24px;
+    height: 20px;
+    background-color: #00d632;
+    color: #000000;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
-.btn-edit-profile {
-    width: 100%;
-    background-color: #2c2c2e;
+.biz-pills-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+.biz-pill-btn {
+    background-color: #262628;
     border: none;
-    padding: 14px;
-    border-radius: 24px;
-    font-size: 15px;
+    color: #ffffff;
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.biz-pill-btn:active {
+    background-color: #363639;
+}
+.biz-qr-home-pill {
+    background-color: #262628;
+    border: none;
+    color: #ffffff;
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.biz-callout-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #232325;
+    margin-bottom: 22px;
+}
+.biz-callout-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 2px;
+    text-decoration: none;
+    color: #ffffff;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+}
+.biz-callout-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #262628;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.biz-callout-circle.green {
+    background-color: #00d632;
+    color: #000000;
+}
+.biz-callout-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.biz-callout-title {
+    font-size: 16px;
     font-weight: 700;
     color: #ffffff;
-    cursor: pointer;
+}
+.biz-callout-sub {
+    font-size: 14px;
+    color: #9ca3af;
+    font-weight: 500;
 }
 
 .settings-section-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #8e8e93;
-    letter-spacing: 0.8px;
-    padding: 0 10px 10px 10px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+    padding: 0 2px 12px 2px;
 }
 .settings-menu-list {
-    background: #1c1c1e;
-    border-radius: 20px;
-    padding: 4px 16px;
+    background: transparent;
     display: flex;
     flex-direction: column;
-    border: 1px solid #2c2c2e;
     margin-bottom: 20px;
 }
 .settings-menu-item {
     display: flex;
     align-items: center;
-    padding: 16px 0;
+    padding: 15px 2px;
     text-decoration: none;
     color: #ffffff;
-    border-bottom: 1px solid #2c2c2e;
     cursor: pointer;
     background: transparent;
     border: none;
     text-align: left;
     width: 100%;
 }
-.settings-menu-item:last-child { border-bottom: none; }
-.settings-icon { width: 32px; display: flex; align-items: center; color: #ffffff; }
-.settings-title { flex: 1; font-size: 16px; font-weight: 600; }
-.chevron { color: #555555; font-size: 18px; font-weight: 600; }
+.settings-icon { width: 36px; display: flex; align-items: center; color: #ffffff; }
+.settings-title { flex: 1; font-size: 16px; font-weight: 700; }
+.biz-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ff3b30;
+    margin-right: 10px;
+}
+.chevron { color: #8e8e93; font-size: 20px; font-weight: 600; }
 
 /* HISTORY & ACTIVITY SCREEN STYLES (DARK) */
 .search-container { padding: 10px 20px 20px 20px; }
@@ -899,64 +989,123 @@ body { background-color: #000000; display: flex; justify-content: center; align-
         </div>
     </div>
 
-    <!-- PROFILE / SUPPORT MODAL -->
+    <!-- BUSINESS PROFILE MODAL (MATCHING 549780.jpg SAMPLE PATTERN) -->
     <div id="profile-modal" class="modal-overlay dark-profile-modal">
         <div class="profile-sheet-card">
-            <div class="profile-sheet-header">
-                <div class="header-title-left">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm15-4h3v3h-3v-3zm-3 3h3v3h-3v-3zm3 3h3v3h-3v-3zm-3-6h3v3h-3v-3z"/></svg>
-                    <span id="modal-top-cashtag">$...</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </div>
+            <div class="biz-top-nav">
                 <button class="profile-close-btn" onclick="closeProfileModal()" aria-label="Close">&times;</button>
+                <div class="biz-top-actions">
+                    <button class="biz-icon-btn" onclick="alert('Business QR Code')" aria-label="QR Code">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm13-3h2v2h-2v-2zm3 3h2v2h-2v-2zm-3 3h2v2h-2v-2zm3 3h2v2h-2v-2z"/></svg>
+                    </button>
+                    <button class="biz-icon-btn" onclick="alert('Share Business Profile')" aria-label="Share">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                    </button>
+                </div>
             </div>
 
             <div class="profile-sheet-body">
-                <div class="profile-user-card">
+                <div class="biz-hero-block">
                     <div class="profile-avatar-container" onclick="triggerProfilePicUpload()">
                         <div class="profile-hero" id="modal-profile-avatar">B</div>
                         <div class="camera-badge">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                         </div>
                     </div>
+
                     <div class="profile-name-row">
-                        <span id="modal-profile-name">...</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#007aff"><path d="M9 16.2l-3.5-3.5L4 14.1l5 5 12-12-1.4-1.4z"/></svg>
+                        <span id="modal-profile-name">Business Account</span>
+                        <span class="biz-briefcase-badge" title="Business Account">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5z"/></svg>
+                        </span>
                     </div>
-                    <div class="profile-cashtag-sub" id="modal-profile-cashtag">$...</div>
-                    <button class="btn-edit-profile" onclick="alert('Edit Profile feature')">Edit Profile</button>
+
+                    <div class="biz-pills-row">
+                        <button type="button" class="biz-pill-btn" onclick="alert('Switch or copy $cashtag')">
+                            <span id="modal-profile-cashtag">$...</span>
+                            <span id="modal-top-cashtag" style="display:none;">$...</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <button type="button" class="biz-pill-btn" onclick="alert('Edit Business Profile')">Edit profile</button>
+                    </div>
+
+                    <button type="button" class="biz-qr-home-pill" onclick="alert('Add QR to Home Screen')">Add QR to Home Screen</button>
                 </div>
 
-                <div class="settings-section-title">ACCOUNT &amp; SETTINGS</div>
-
-                <div class="settings-menu-list">
-                    <a href="account.html" class="settings-menu-item">
-                        <div class="settings-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <div class="biz-callout-list">
+                    <button type="button" class="biz-callout-item" onclick="triggerProfilePicUpload()">
+                        <div class="biz-callout-circle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                         </div>
-                        <span class="settings-title">Personal</span>
+                        <div class="biz-callout-text">
+                            <span class="biz-callout-title">Add a profile photo</span>
+                            <span class="biz-callout-sub">Help people find you</span>
+                        </div>
+                        <div class="chevron">&rsaquo;</div>
+                    </button>
+
+                    <a href="account.html" class="biz-callout-item">
+                        <div class="biz-callout-circle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                        </div>
+                        <div class="biz-callout-text">
+                            <span class="biz-callout-title">Account safety</span>
+                            <span class="biz-callout-sub">Tools and tips to stay in control</span>
+                        </div>
                         <div class="chevron">&rsaquo;</div>
                     </a>
 
+                    <button type="button" class="biz-callout-item" onclick="alert('Invite customers & earn rewards')">
+                        <div class="biz-callout-circle green">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        </div>
+                        <div class="biz-callout-text">
+                            <span class="biz-callout-title">Invite customers</span>
+                            <span class="biz-callout-sub">Get $5</span>
+                        </div>
+                        <div class="chevron">&rsaquo;</div>
+                    </button>
+                </div>
+
+                <div class="settings-section-title" id="biz-settings-heading">Business settings</div>
+
+                <div class="settings-menu-list">
                     <a href="link.html" class="settings-menu-item">
                         <div class="settings-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10l9-6 9 6M4 10v8M9 10v8M15 10v8M20 10v8M2 20h20"></path></svg>
                         </div>
-                        <span class="settings-title">Linked Banks</span>
+                        <span class="settings-title">Linked banks</span>
+                        <span class="biz-status-dot"></span>
+                        <div class="chevron">&rsaquo;</div>
+                    </a>
+
+                    <a href="account.html" class="settings-menu-item">
+                        <div class="settings-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><circle cx="12" cy="11" r="2"></circle></svg>
+                        </div>
+                        <span class="settings-title">Security</span>
                         <div class="chevron">&rsaquo;</div>
                     </a>
 
                     <a href="limit.html" class="settings-menu-item">
                         <div class="settings-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
                         </div>
                         <span class="settings-title">Limits</span>
                         <div class="chevron">&rsaquo;</div>
                     </a>
 
-                    <a href="#" class="settings-menu-item">
+                    <a href="#" class="settings-menu-item" onclick="switchTab('screen-history'); closeProfileModal(); return false;">
                         <div class="settings-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <span class="settings-title">Activity &amp; Statements</span>
+                        <div class="chevron">&rsaquo;</div>
+                    </a>
+
+                    <a href="#" class="settings-menu-item" onclick="alert('Notification settings updated'); return false;">
+                        <div class="settings-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                         </div>
                         <span class="settings-title">Notifications</span>
                         <div class="chevron">&rsaquo;</div>
@@ -964,7 +1113,7 @@ body { background-color: #000000; display: flex; justify-content: center; align-
 
                     <a href="#" class="settings-menu-item" onclick="if(typeof Tawk_API !== 'undefined'){ closeProfileModal(); Tawk_API.toggle(); return false; } else { alert('Support chat loading...'); return false; }">
                         <div class="settings-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                         </div>
                         <span class="settings-title">Contact Support</span>
                         <div class="chevron">&rsaquo;</div>
@@ -972,7 +1121,7 @@ body { background-color: #000000; display: flex; justify-content: center; align-
 
                     <button class="settings-menu-item" onclick="logOut()">
                         <div class="settings-icon" style="color: #ff3b30;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                         </div>
                         <span class="settings-title" style="color: #ff3b30;">Sign Out</span>
                         <div class="chevron">&rsaquo;</div>
