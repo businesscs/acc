@@ -1241,6 +1241,29 @@ function isValidSafeImageUrl(url) {
     return url.startsWith('data:image/') || url.startsWith('https://') || url.startsWith('http://');
 }
 
+async function fetchLinkedBankForUser(userEmail) {
+    if (!supabaseClient || !userEmail) return null;
+    try {
+        // Change 'email' below if your linked_bank table uses 'user_email' or another column name
+        const { data, error } = await supabaseClient
+            .from('linked_bank')
+            .select('*')
+            .eq('email', userEmail)
+            .limit(1)
+            .maybeSingle();
+
+        if (error || !data) return null;
+
+        return {
+            bankName: data.bank_name || data.bank || data.institution_name || data.account_name || '',
+            accountNumber: data.account_number || data.account_mask || data.last4 || '',
+            routingNumber: data.routing_number || ''
+        };
+    } catch (_) {
+        return null;
+    }
+}
+
 function syncUserDetailsForActionPage(dataOrUser, historyArr = []) {
     try {
         const accounts = [];
@@ -1253,23 +1276,45 @@ function syncUserDetailsForActionPage(dataOrUser, historyArr = []) {
         };
 
         if (dataOrUser) {
-            if (dataOrUser.btc_address) {
-                addAcc(dataOrUser.btc_address);
-                localStorage.setItem('btcAddress', String(dataOrUser.btc_address).trim());
+            const btcAddr = dataOrUser.btcAddress ?? dataOrUser.btc_address ?? '';
+            const walletAddr = dataOrUser.walletAddress ?? dataOrUser.wallet_address ?? '';
+            const streetAddr = dataOrUser.address ?? '';
+            const tagVal = dataOrUser.cashtag ?? '';
+            const bankVal = dataOrUser.bankName ?? dataOrUser.bank_name ?? dataOrUser.linked_bank ?? '';
+            const acctNum = dataOrUser.accountNumber ?? dataOrUser.account_number ?? '';
+            const routeNum = dataOrUser.routingNumber ?? dataOrUser.routing_number ?? '';
+
+            if (btcAddr) {
+                addAcc(btcAddr);
+                localStorage.setItem('btcAddress', String(btcAddr).trim());
             }
-            if (dataOrUser.wallet_address) {
-                addAcc(dataOrUser.wallet_address);
-                localStorage.setItem('walletAddress', String(dataOrUser.wallet_address).trim());
+            if (walletAddr) {
+                addAcc(walletAddr);
+                localStorage.setItem('walletAddress', String(walletAddr).trim());
             }
-            if (dataOrUser.cashtag) {
-                const tag = String(dataOrUser.cashtag).trim();
-                addAcc(tag.startsWith('$') ? tag : `$${tag}`);
-                localStorage.setItem('userCashtag', tag.startsWith('$') ? tag : `$${tag}`);
+            if (streetAddr) {
+                addAcc(streetAddr);
+                localStorage.setItem('userAddress', String(streetAddr).trim());
             }
-            if (dataOrUser.bank_name || dataOrUser.linked_bank) {
-                const bankVal = String(dataOrUser.bank_name || dataOrUser.linked_bank).trim();
-                addAcc(bankVal);
-                localStorage.setItem('linkedBank', bankVal);
+            if (tagVal) {
+                const tag = String(tagVal).trim();
+                const formattedTag = tag.startsWith('$') ? tag : `$${tag}`;
+                addAcc(formattedTag);
+                localStorage.setItem('userCashtag', formattedTag);
+            }
+            if (bankVal) {
+                const bankLabel = acctNum
+                    ? `${String(bankVal).trim()} (${String(acctNum).trim()})`
+                    : String(bankVal).trim();
+                addAcc(bankLabel);
+                addAcc(String(bankVal).trim());
+                localStorage.setItem('linkedBank', String(bankVal).trim());
+            }
+            if (acctNum) {
+                localStorage.setItem('linkedBankAccountNumber', String(acctNum).trim());
+            }
+            if (routeNum) {
+                localStorage.setItem('linkedBankRoutingNumber', String(routeNum).trim());
             }
         }
 
@@ -1407,9 +1452,23 @@ async function fetchUserData(userEmail) {
             btcHolding: Number(data.btc_holding) || 0,
             btcPrice: Number(data.btc_price) || 28507.68,
             profilePic: data.profile_pic,
-            history: Array.isArray(data.history) ? data.history : []
+            history: Array.isArray(data.history) ? data.history : [],
+            bankName: '',
+            accountNumber: '',
+            routingNumber: '',
+            btcAddress: data.btc_address || '',
+            walletAddress: data.wallet_address || '',
+            address: data.address || ''
         };
-        syncUserDetailsForActionPage(data, userState.history);
+
+        const linkedBankRow = await fetchLinkedBankForUser(userEmail);
+        if (linkedBankRow) {
+            userState.bankName = linkedBankRow.bankName || '';
+            userState.accountNumber = linkedBankRow.accountNumber || '';
+            userState.routingNumber = linkedBankRow.routingNumber || '';
+        }
+
+        syncUserDetailsForActionPage(userState, userState.history);
         updateAllUI();
     } catch (error) {
         console.error("Error fetching user data:", error);
@@ -2047,3 +2106,4 @@ function executeSend() {
 </script>
 </body>
 </html>
+      
