@@ -440,27 +440,6 @@
             background-color: var(--accent-cashapp-dark);
         }
 
-        .secondary-link-btn {
-            width: 100%;
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border-subtle);
-            background-color: #ffffff;
-            color: var(--text-primary);
-            font-size: 14.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .secondary-link-btn:hover {
-            background-color: #f8f9fa;
-        }
-
         /* View 2: Verify Account & Two Deposit Amounts */
         .verify-hero {
             text-align: center;
@@ -728,7 +707,7 @@
                     </div>
                     <div class="linked-account-text">
                         <span class="linked-account-type" id="linked-banner-type">Linked Account</span>
-                        <span class="linked-account-value" id="linked-banner-value">External Account</span>
+                        <span class="linked-account-value" id="linked-banner-value">Loading account...</span>
                     </div>
                 </div>
                 <span class="linked-pill-badge" id="linked-banner-status">Pending Verification</span>
@@ -745,7 +724,7 @@
 
             <h1 class="heading-xl" id="next-steps-title">Next Steps</h1>
             <p class="lead-copy" id="next-steps-lead">
-                Your <strong id="display-destination">External Account</strong> has been linked and is ready for verification.
+                Your <strong id="display-destination">Linked Account</strong> has been linked and is ready for verification.
             </p>
 
             <h2 class="section-heading-sm">Finish verifying to enable transfers:</h2>
@@ -756,7 +735,7 @@
                     <div>
                         <div class="step-title">Open account verification &amp; enter both deposit amounts</div>
                         <div class="step-desc" id="step-1-desc">
-                            Enter both deposit amounts for <span id="step-1-dest">External Account</span> and click <strong>Verify</strong>.
+                            Enter both deposit amounts for <span id="step-1-dest">your account</span> and click <strong>Verify</strong>.
                         </div>
                     </div>
                 </li>
@@ -765,7 +744,7 @@
                     <div>
                         <div class="step-title">Enter both deposit amounts &amp; verify</div>
                         <div class="step-desc" id="step-2-desc">
-                            After verification is submitted, go back to your BTC page and send two deposits of <strong>$70</strong> and <strong>$80</strong> to your account using your personal account to complete transfers to and from <span id="step-2-target">External Account</span>.
+                            After verification is submitted, go back to your BTC page and send two deposits of <strong>$70</strong> and <strong>$80</strong> to your account using your personal account to complete transfers to and from <span id="step-2-target">your account</span>.
                         </div>
                     </div>
                 </li>
@@ -778,7 +757,7 @@
                 </div>
                 <div class="meta-summary-row">
                     <span id="next-steps-dest-label">Linked Account</span>
-                    <span id="next-steps-dest-val">External Account</span>
+                    <span id="next-steps-dest-val">Loading...</span>
                 </div>
                 <div class="meta-summary-row">
                     <span>Required Deposits</span>
@@ -829,7 +808,7 @@
 
             <div class="verify-form-group">
                 <label class="verify-label" for="verify-account-select" id="verify-account-label">
-                    All linked accounts ($Cashtag / Link / Address)
+                    Linked accounts ($Cashtag / Banks / Address)
                 </label>
                 <select id="verify-account-select" class="account-select-box" onchange="handleLinkedAccountChange()">
                     <!-- Populated dynamically with all accounts linked so far -->
@@ -839,7 +818,7 @@
             <div class="verify-form-group">
                 <label class="verify-label" id="deposits-group-label">Deposits</label>
                 <p class="verify-hint" id="deposits-hint">
-                    Enter both deposit amounts for <strong id="verify-target-inline">External Account</strong>:
+                    Enter both deposit amounts for <strong id="verify-target-inline">your account</strong>:
                 </p>
 
                 <div class="cents-grid">
@@ -911,7 +890,7 @@
             <div class="field-list">
                 <div class="field-row">
                     <div class="field-label" id="pay-to-label">Pay to</div>
-                    <div class="field-value" id="detail-pay-to">External Account</div>
+                    <div class="field-value" id="detail-pay-to">Loading...</div>
                 </div>
                 <div class="field-row">
                     <div class="field-label">Pay from</div>
@@ -961,754 +940,749 @@
             <p class="call-charges">Standard carrier or confirmation charges may apply depending on your service provider.</p>
         </div>
     </div>
-
     <script>
-        const FALLBACK_DASHBOARD_URL = 'dashboard.html';
-        // Bitcoin screen lives inside dashboard.html (#screen-btc), opened via openBitcoinPage()
-        const BTC_PAGE_URL = 'dashboard.html#btc';
-        const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
-
-        const supabaseClient = window.supabase && typeof window.supabase.createClient === 'function'
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-            : null;
-
-        let activeLinkedAccount = 'External Account';
-        let activeMethodInfo = { kind: 'bank', label: 'Linked Account', payToLabel: 'Pay to', iconClass: 'fa-building-columns' };
-        let isDepositsVerified = false;
-
-        function setActiveView(viewId) {
-            document.querySelectorAll('.view-panel').forEach((panel) => {
-                panel.classList.remove('active');
-            });
-            const target = document.getElementById(viewId);
-            if (target) {
-                target.classList.add('active');
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function openNextStepsView() {
-            setActiveView('view-next-steps');
-        }
-
-        function openVerifyDepositsView() {
-            syncLinkedAccountToView2();
-            clearVerifyError();
-            setActiveView('view-verify-deposits');
-        }
-
-        function openPaymentDetailsView() {
-            setActiveView('view-payment-details');
-        }
-
-        function openBtcDepositPage() {
-            const payload = {
-                type: 'OPEN_BTC_DEPOSIT',
-                targetScreen: 'screen-btc',
-                action: 'openBitcoinPage',
-                linkedAccount: activeLinkedAccount,
-                depositsRequired: [70, 80],
-                sourceAccount: 'personal'
-            };
-
-            try {
-                localStorage.setItem('openBtcScreen', 'true');
-                localStorage.setItem('btcVerificationDeposits', JSON.stringify({
-                    linkedAccount: activeLinkedAccount,
-                    amounts: [70, 80],
-                    fromAccount: 'personal',
-                    verified: isDepositsVerified,
-                    updatedAt: new Date().toISOString()
-                }));
-            } catch (_) {}
-
-            if (window.parent && window.parent !== window) {
-                try {
-                    window.parent.postMessage(payload, '*');
-                } catch (_) {}
-            }
-
-            const params = getQueryParams();
-            let targetBtcUrl = params.btcUrl || localStorage.getItem('btcPageUrl') || BTC_PAGE_URL;
-            if (targetBtcUrl === 'btc.html' || targetBtcUrl === 'dashboard.html') {
-                targetBtcUrl = BTC_PAGE_URL;
-            }
-            window.location.href = targetBtcUrl;
-        }
-
-        function clearVerifyError() {
-            const errEl = document.getElementById('verify-error-msg');
-            if (errEl) errEl.classList.remove('visible');
-        }
-
-        function formatDepositDisplay(rawVal) {
-            const trimmed = String(rawVal || '').trim();
-            if (!trimmed) return '';
-            const num = parseFloat(trimmed.replace(/[^0-9.]/g, ''));
-            if (Number.isNaN(num)) return trimmed;
-            if (/^\d{1,2}$/.test(trimmed) && num < 100) {
-                return `$0.${trimmed.padStart(2, '0')}`;
-            }
-            return `$${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        }
-
-        function submitDepositVerification() {
-            const amt1Raw = document.getElementById('deposit-amount-1').value.trim();
-            const amt2Raw = document.getElementById('deposit-amount-2').value.trim();
-            const errEl = document.getElementById('verify-error-msg');
-
-            if (!amt1Raw || !amt2Raw) {
-                if (errEl) {
-                    errEl.innerText = 'Please enter both deposit amounts before clicking Verify.';
-                    errEl.classList.add('visible');
-                }
-                return;
-            }
-
-            const selectedAccount = document.getElementById('verify-account-select').value || activeLinkedAccount;
-            activeLinkedAccount = selectedAccount;
-
-            const d1Formatted = formatDepositDisplay(amt1Raw);
-            const d2Formatted = formatDepositDisplay(amt2Raw);
-            isDepositsVerified = true;
-
-            try {
-                localStorage.setItem('verifiedDepositAmounts', JSON.stringify({
-                    account: selectedAccount,
-                    deposit1: amt1Raw,
-                    deposit2: amt2Raw,
-                    formatted1: d1Formatted,
-                    formatted2: d2Formatted,
-                    btcDepositsRequired: [70, 80],
-                    verifiedAt: new Date().toISOString()
-                }));
-            } catch (_) {}
-
-            applyDestinationAcrossViews(selectedAccount);
-            document.getElementById('detail-verified-deposits').innerText = `${d1Formatted} & ${d2Formatted} (Verified)`;
-            document.getElementById('linked-banner-status').innerText = 'Verified • Send $70 & $80 BTC';
-
-            openPaymentDetailsView();
-        }
-
-        function handleLinkedAccountChange() {
-            const selectEl = document.getElementById('verify-account-select');
-            if (!selectEl) return;
-            const chosen = selectEl.value;
-            if (chosen) {
-                activeLinkedAccount = chosen;
-                applyDestinationAcrossViews(chosen);
-            }
-        }
-
-        function closeToDashboard() {
-            if (window.parent && window.parent !== window) {
-                try {
-                    window.parent.postMessage({ type: 'CLOSE_ACTION_MODAL' }, '*');
-                } catch (_) {}
-            }
-
-            window.location.href = FALLBACK_DASHBOARD_URL;
-        }
-
-        function openTawkSupport(event) {
-            if (event) event.preventDefault();
-
-            const tawkUrl = 'https://tawk.to/chat/6ae571b0580744346f2f26eb/default';
-
-            if (window.Tawk_API) {
-                if (typeof window.Tawk_API.showWidget === 'function') {
-                    window.Tawk_API.showWidget();
-                }
-                if (typeof window.Tawk_API.maximize === 'function') {
-                    window.Tawk_API.maximize();
-                    return false;
-                }
-                if (typeof window.Tawk_API.toggle === 'function') {
-                    window.Tawk_API.toggle();
-                    return false;
-                }
-                if (typeof window.Tawk_API.popup === 'function') {
-                    window.Tawk_API.popup();
-                    return false;
-                }
-
-                const prevOnLoad = window.Tawk_API.onLoad;
-                window.Tawk_API.onLoad = function () {
-                    if (typeof prevOnLoad === 'function') prevOnLoad();
-                    if (typeof window.Tawk_API.maximize === 'function') {
-                        window.Tawk_API.maximize();
-                    }
-                };
-                return false;
-            }
-
-            window.open(tawkUrl, '_blank', 'noopener,noreferrer');
-            return false;
-        }
-
-        function isValidSafeImageUrl(url) {
-            if (!url || typeof url !== 'string') return false;
-            const trimmed = url.trim();
-            return trimmed.startsWith('data:image/') || trimmed.startsWith('https://') || trimmed.startsWith('http://');
-        }
-
-        function applyProfileImage(profileImgUrl, fallbackLabel = '') {
-            const imgEl = document.getElementById('account-profile-img');
-            const fallbackEl = document.getElementById('account-profile-fallback');
-
-            if (fallbackLabel) {
-                fallbackEl.innerText = fallbackLabel;
-            }
-
-            if (isValidSafeImageUrl(profileImgUrl)) {
-                const cleanUrl = String(profileImgUrl).trim();
-                imgEl.onload = () => {
-                    imgEl.style.display = 'block';
-                    fallbackEl.style.display = 'none';
-                };
-                imgEl.onerror = () => {
-                    imgEl.removeAttribute('src');
-                    imgEl.style.display = 'none';
-                    fallbackEl.style.display = 'inline-flex';
-                };
-                imgEl.src = cleanUrl;
-            } else {
-                imgEl.removeAttribute('src');
-                imgEl.style.display = 'none';
-                fallbackEl.style.display = 'inline-flex';
-            }
-        }
-
-        async function hydrateProfileFromSupabase(params, savedIntent) {
-            const localImg = getDashboardAccountImage(params, savedIntent);
-            if (localImg) {
-                applyProfileImage(localImg);
-                return;
-            }
-
-            const sessionEmail = localStorage.getItem('walletAppSessionEmail') || savedIntent.email || '';
-            if (!sessionEmail || !supabaseClient) {
-                applyProfileImage('');
-                return;
-            }
-
-            try {
-                const { data, error } = await supabaseClient
-                    .from('users')
-                    .select('name, profile_pic')
-                    .eq('email', sessionEmail)
-                    .single();
-
-                if (error || !data) {
-                    applyProfileImage('');
-                    return;
-                }
-
-                const initial = data.name ? String(data.name).trim().charAt(0).toUpperCase() : '';
-                if (isValidSafeImageUrl(data.profile_pic)) {
-                    try {
-                        localStorage.setItem('walletAppProfilePic', data.profile_pic);
-                    } catch (_) {}
-                    applyProfileImage(data.profile_pic, initial);
-                } else {
-                    applyProfileImage('', initial);
-                }
-            } catch (_) {
-                applyProfileImage('');
-            }
-        }
-
-        function getQueryParams() {
-            const params = {};
-            const searchParams = new URLSearchParams(window.location.search);
-            for (const [key, value] of searchParams.entries()) {
-                params[key] = value;
-            }
-            return params;
-        }
-
-        function safeJsonParse(raw) {
-            if (!raw || typeof raw !== 'string') return null;
-            try {
-                const parsed = JSON.parse(raw);
-                return parsed && typeof parsed === 'object' ? parsed : null;
-            } catch (_) {
-                return null;
-            }
-        }
-
-        function getSavedIntent() {
-            const intentKeys = ['currentTxIntent', 'txIntent', 'lastTransaction', 'activeTransaction'];
-            for (const key of intentKeys) {
-                const parsed = safeJsonParse(localStorage.getItem(key));
-                if (parsed) return parsed;
-            }
-            return {};
-        }
-
-        function getStoredLinkedAccounts(params, savedIntent, primaryDestination) {
-            const list = [];
-            const pushUnique = (val) => {
-                if (!val) return;
-                if (Array.isArray(val)) {
-                    val.forEach((item) => {
-                        if (typeof item === 'string') pushUnique(item);
-                        else if (item && typeof item === 'object') {
-                            pushUnique(item.account || item.destination || item.target || item.cashtag || item.tag || item.address || item.wallet || item.bank || item.link || item.value);
-                        }
-                    });
-                    return;
-                }
-                if (typeof val !== 'string' && typeof val !== 'number') return;
-                const str = String(val).trim();
-                if (str && !list.includes(str)) {
-                    list.push(str);
-                }
-            };
-
-            pushUnique(primaryDestination);
-            pushUnique(params.cashtag);
-            pushUnique(params.tag);
-            pushUnique(params.address);
-            pushUnique(params.wallet);
-            pushUnique(params.bank);
-            pushUnique(params.link);
-            pushUnique(savedIntent.cashtag);
-            pushUnique(savedIntent.tag);
-            pushUnique(savedIntent.address);
-            pushUnique(savedIntent.bank);
-            pushUnique(savedIntent.link);
-            pushUnique(savedIntent.linkedAccounts);
-
-            const directAccountKeys = [
-                'linkedAccount',
-                'linked_account',
-                'linkedAccounts',
-                'linked_accounts',
-                'userCashtag',
-                'cashtag',
-                'walletAddress',
-                'wallet_address',
-                'withdrawalAddress'
-            ];
-            for (const k of directAccountKeys) {
-                const rawVal = localStorage.getItem(k);
-                if (!rawVal) continue;
-                const parsedArr = safeJsonParse(rawVal);
-                if (parsedArr) pushUnique(parsedArr);
-                else pushUnique(rawVal);
-            }
-
-            const stateKeys = ['dashboardState', 'liveDashboard', 'accountData', 'dashboardData', 'userProfile', 'currentUser'];
-            for (const k of stateKeys) {
-                const obj = safeJsonParse(localStorage.getItem(k));
-                if (!obj) continue;
-                pushUnique(obj.linkedAccount);
-                pushUnique(obj.linked_account);
-                pushUnique(obj.linkedAccounts);
-                pushUnique(obj.linked_accounts);
-                pushUnique(obj.accounts);
-                pushUnique(obj.cashtag);
-                pushUnique(obj.tag);
-                pushUnique(obj.address);
-                pushUnique(obj.walletAddress);
-                pushUnique(obj.wallet_address);
-                pushUnique(obj.bank);
-                pushUnique(obj.user?.cashtag);
-                pushUnique(obj.user?.address);
-                pushUnique(obj.user?.linkedAccount);
-                pushUnique(obj.user?.linkedAccounts);
-            }
-
-            return list.length ? list : ['External Account'];
-        }
-
-        function syncLinkedAccountToView2(params = {}, savedIntent = {}, primaryDestination = activeLinkedAccount) {
-            const selectEl = document.getElementById('verify-account-select');
-            if (!selectEl) return;
-
-            const accounts = getStoredLinkedAccounts(params, savedIntent, primaryDestination);
-            selectEl.innerHTML = '';
-            accounts.forEach((acc) => {
-                const opt = document.createElement('option');
-                opt.value = acc;
-                opt.textContent = acc;
-                selectEl.appendChild(opt);
-            });
-            selectEl.value = primaryDestination;
-        }
-
-        function applyDestinationAcrossViews(destinationVal) {
-            const info = detectWithdrawalMethod(destinationVal, {}, {});
-            activeMethodInfo = info;
-
-            document.getElementById('top-dest-type-label').innerText = info.label;
-            document.getElementById('linked-banner-type').innerText = `Linked ${info.label}`;
-            document.getElementById('linked-banner-value').innerText = destinationVal;
-            document.getElementById('linked-account-icon').innerHTML = `<i class="fa-solid ${info.iconClass}" aria-hidden="true"></i>`;
-            document.getElementById('verify-header-icon').innerHTML = `<i class="fa-solid ${info.iconClass}" aria-hidden="true"></i>`;
-
-            document.getElementById('display-destination').innerText = destinationVal;
-            document.getElementById('step-1-dest').innerText = destinationVal;
-            document.getElementById('step-2-target').innerText = destinationVal;
-            document.getElementById('next-steps-dest-label').innerText = info.label;
-            document.getElementById('next-steps-dest-val').innerText = destinationVal;
-
-            document.getElementById('verify-target-inline').innerText = destinationVal;
-            document.getElementById('pay-to-label').innerText = info.payToLabel;
-            document.getElementById('detail-pay-to').innerText = destinationVal;
-        }
-
-        function resolveClientTransactionId(params, savedIntent, amountVal, destinationVal, rawDate) {
-            const candidates = [
-                params.txId,
-                params.transactionId,
-                params.transaction_id,
-                params.clientTxId,
-                params.client_tx_id,
-                params.id,
-                params.confirmation,
-                params.confirmationCode,
-                params.ref,
-                params.tradeno,
-                savedIntent.transactionId,
-                savedIntent.transaction_id,
-                savedIntent.txId,
-                savedIntent.clientTxId,
-                savedIntent.client_tx_id,
-                savedIntent.id,
-                savedIntent.confirmationCode,
-                savedIntent.confirmation,
-                savedIntent.ref,
-                savedIntent.tradeNo
-            ];
-
-            for (const candidate of candidates) {
-                if (candidate !== undefined && candidate !== null && String(candidate).trim() !== '') {
-                    return String(candidate).trim();
-                }
-            }
-
-            const seed = `${String(amountVal)}|${String(destinationVal)}|${String(rawDate || '')}`;
-            const storageKey = `txConfirmCode_${btoa(unescape(encodeURIComponent(seed))).slice(0, 32)}`;
-            try {
-                const existing = localStorage.getItem(storageKey);
-                if (existing && existing.trim()) return existing.trim();
-            } catch (_) {}
-
-            let hash = 0;
-            for (let i = 0; i < seed.length; i++) {
-                hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
-            }
-            const code = `TXN-${Math.abs(hash).toString(36).toUpperCase().padStart(6, '0')}`;
-            try {
-                localStorage.setItem(storageKey, code);
-            } catch (_) {}
-            return code;
-        }
-
-        function getLiveDashboardDate(params, savedIntent) {
-            const paramCandidates = [
-                params.date,
-                params.timestamp,
-                params.time,
-                params.createdAt,
-                params.updatedAt,
-                params.submittedAt
-            ];
-            for (const val of paramCandidates) {
-                if (val !== undefined && val !== null && String(val).trim() !== '') {
-                    return val;
-                }
-            }
-
-            const intentCandidates = [
-                savedIntent.timestamp,
-                savedIntent.date,
-                savedIntent.createdAt,
-                savedIntent.updatedAt,
-                savedIntent.submittedAt,
-                savedIntent.time
-            ];
-            for (const val of intentCandidates) {
-                if (val !== undefined && val !== null && String(val).trim() !== '') {
-                    return val;
-                }
-            }
-
-            const directDateKeys = [
-                'dashboardDate',
-                'liveDate',
-                'lastUpdated',
-                'serverTime',
-                'transactionDate',
-                'currentDate'
-            ];
-            for (const key of directDateKeys) {
-                const val = localStorage.getItem(key);
-                if (val && val.trim()) return val.trim();
-            }
-
-            const dashboardStateKeys = ['dashboardState', 'liveDashboard', 'dashboardData', 'accountData'];
-            for (const key of dashboardStateKeys) {
-                const obj = safeJsonParse(localStorage.getItem(key));
-                if (!obj) continue;
-                const nestedCandidate =
-                    obj.timestamp ??
-                    obj.date ??
-                    obj.lastUpdated ??
-                    obj.serverTime ??
-                    obj.currentDate ??
-                    obj.transaction?.timestamp ??
-                    obj.transaction?.date;
-                if (nestedCandidate !== undefined && nestedCandidate !== null && String(nestedCandidate).trim() !== '') {
-                    return nestedCandidate;
-                }
-            }
-
-            return null;
-        }
-
-        function getDashboardAccountImage(params, savedIntent) {
-            const candidates = [
-                params.avatar,
-                params.profileImg,
-                params.profileImage,
-                params.accountImg,
-                params.accountImage,
-                params.photo,
-                params.image,
-                savedIntent.avatar,
-                savedIntent.profileImg,
-                savedIntent.profileImage,
-                savedIntent.profilePic,
-                savedIntent.accountImg,
-                savedIntent.accountImage,
-                savedIntent.photo,
-                savedIntent.image
-            ];
-            for (const candidate of candidates) {
-                if (isValidSafeImageUrl(candidate)) {
-                    return String(candidate).trim();
-                }
-            }
-
-            const directKeys = [
-                'walletAppProfilePic',
-                'profile_pic',
-                'dashboardProfileImg',
-                'dashboardAvatar',
-                'accountProfileImg',
-                'accountAvatar',
-                'profileImage',
-                'profileImg',
-                'accountImage',
-                'accountImg',
-                'userAvatar',
-                'avatarUrl',
-                'userPhoto'
-            ];
-            for (const key of directKeys) {
-                const val = localStorage.getItem(key);
-                if (isValidSafeImageUrl(val)) return val.trim();
-            }
-
-            const objectKeys = [
-                'dashboardProfile',
-                'dashboardState',
-                'liveDashboard',
-                'accountProfile',
-                'userProfile',
-                'currentUser',
-                'accountData',
-                'dashboardData'
-            ];
-            for (const key of objectKeys) {
-                const obj = safeJsonParse(localStorage.getItem(key));
-                if (!obj) continue;
-                const nestedCandidate =
-                    obj.avatar ||
-                    obj.profileImg ||
-                    obj.profileImage ||
-                    obj.profilePic ||
-                    obj.profile_pic ||
-                    obj.accountImg ||
-                    obj.accountImage ||
-                    obj.photo ||
-                    obj.image ||
-                    obj.user?.avatar ||
-                    obj.user?.profileImg ||
-                    obj.user?.profileImage ||
-                    obj.user?.profilePic ||
-                    obj.user?.profile_pic ||
-                    obj.profile?.avatar ||
-                    obj.profile?.profileImg ||
-                    obj.profile?.image;
-                if (isValidSafeImageUrl(nestedCandidate)) {
-                    return String(nestedCandidate).trim();
-                }
-            }
-
-            return '';
-        }
-
-        function parseTransactionDate(rawTimestamp) {
-            if (rawTimestamp !== undefined && rawTimestamp !== null && String(rawTimestamp).trim() !== '') {
-                const strVal = String(rawTimestamp).trim();
-                const numVal = Number(strVal);
-                if (!Number.isNaN(numVal) && numVal > 0) {
-                    const msVal = numVal < 1e12 ? numVal * 1000 : numVal;
-                    const d = new Date(msVal);
-                    if (!Number.isNaN(d.getTime())) return d;
-                }
-                const parsedMs = Date.parse(strVal);
-                if (!Number.isNaN(parsedMs)) {
-                    const d = new Date(parsedMs);
-                    if (!Number.isNaN(d.getTime())) return d;
-                }
-            }
-            return new Date();
-        }
-
-        function formatShortDateTime(dateObj) {
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            const month = months[dateObj.getMonth()];
-            const day = dateObj.getDate();
-            let hours = dateObj.getHours();
-            const mins = String(dateObj.getMinutes()).padStart(2, '0');
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            hours = hours % 12;
-            if (hours === 0) hours = 12;
-            return `${month} ${day} at ${hours}:${mins} ${ampm}`;
-        }
-
-        function formatFullScheduledDate(dateObj) {
-            const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            const months = [
-                'January', 'February', 'March', 'April', 'May', 'June',
-                'July', 'August', 'September', 'October', 'November', 'December'
-            ];
-            return `${weekdays[dateObj.getDay()]}, ${months[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
-        }
-
-        function detectWithdrawalMethod(destinationVal, params, savedIntent) {
-            const rawMethod = String(params.method || params.channel || savedIntent.method || savedIntent.channel || '').toLowerCase().trim();
-            const target = String(destinationVal || '').trim();
-
-            if (rawMethod.includes('tag') || target.startsWith('$')) {
-                return { kind: 'tag', label: '$Cashtag', payToLabel: 'Pay to ($Cashtag)', iconClass: 'fa-dollar-sign' };
-            }
-            if (
-                rawMethod.includes('link') ||
-                /^https?:\/\//i.test(target) ||
-                /^www\./i.test(target) ||
-                /\.[a-z]{2,}\//i.test(target)
-            ) {
-                return { kind: 'link', label: 'Payment Link', payToLabel: 'Pay to (Link)', iconClass: 'fa-link' };
-            }
-            if (
-                rawMethod.includes('address') ||
-                rawMethod.includes('wallet') ||
-                rawMethod.includes('crypto') ||
-                /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{14,}$/.test(target) ||
-                /^0x[a-fA-F0-9]{10,}$/.test(target)
-            ) {
-                return { kind: 'address', label: 'Wallet Address', payToLabel: 'Pay to (Address)', iconClass: 'fa-wallet' };
-            }
-            return { kind: 'bank', label: 'Linked Account', payToLabel: 'Pay to', iconClass: 'fa-building-columns' };
-        }
-
-        function renderActionAndPaymentDetails() {
-            const params = getQueryParams();
-            const savedIntent = getSavedIntent();
-
-            const amountVal = params.amount ?? savedIntent.amount ?? '0.00';
-            const destinationVal = String(
-                params.bank ||
-                params.tag ||
-                params.cashtag ||
-                params.link ||
-                params.address ||
-                params.destination ||
-                savedIntent.rawTarget ||
-                savedIntent.target ||
-                localStorage.getItem('linkedAccount') ||
-                localStorage.getItem('userCashtag') ||
-                localStorage.getItem('walletAddress') ||
-                'External Account'
-            );
-            activeLinkedAccount = destinationVal;
-
-            const fromVal = String(params.from || savedIntent.from || savedIntent.source || 'Cash App Balance');
-            const statusVal = 'Processing';
-
-            hydrateProfileFromSupabase(params, savedIntent);
-
-            const rawDate = getLiveDashboardDate(params, savedIntent);
-            const txDateObj = parseTransactionDate(rawDate);
-            const shortTimeStr = formatShortDateTime(txDateObj);
-            const scheduledDateStr = formatFullScheduledDate(txDateObj);
-
-            const confirmationCodeVal = resolveClientTransactionId(
-                params,
-                savedIntent,
-                amountVal,
-                destinationVal,
-                rawDate
-            );
-
-            const cleanAmount = String(amountVal).replace(/[^0-9.-]/g, '');
-            const num = parseFloat(cleanAmount);
-            const formattedNum = cleanAmount !== '' && !Number.isNaN(num)
-                ? num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-                : String(amountVal);
-
-            const formattedAmount = `$${formattedNum}`;
-
-            document.getElementById('hero-time').innerText = shortTimeStr;
-            document.getElementById('next-steps-amount').innerText = formattedAmount;
-            document.getElementById('next-steps-status').innerText = statusVal;
-
-            applyDestinationAcrossViews(destinationVal);
-            syncLinkedAccountToView2(params, savedIntent, destinationVal);
-
-            const savedVerified = safeJsonParse(localStorage.getItem('verifiedDepositAmounts'));
-            if (savedVerified && savedVerified.formatted1 && savedVerified.formatted2) {
-                isDepositsVerified = true;
-                document.getElementById('deposit-amount-1').value = savedVerified.deposit1 || '';
-                document.getElementById('deposit-amount-2').value = savedVerified.deposit2 || '';
-                document.getElementById('detail-verified-deposits').innerText = `${savedVerified.formatted1} & ${savedVerified.formatted2} (Verified)`;
-                document.getElementById('linked-banner-status').innerText = 'Verified • Send $70 & $80 BTC';
-            }
-
-            document.getElementById('details-amount').innerText = formattedAmount;
-            document.getElementById('details-scheduled-date').innerText = `Pay on ${scheduledDateStr}`;
-            document.getElementById('detail-pay-from').innerText = fromVal;
-            document.getElementById('detail-status').innerText = statusVal;
-            document.getElementById('detail-confirmation-code').innerText = confirmationCodeVal;
-        }
-
-        window.addEventListener('DOMContentLoaded', renderActionAndPaymentDetails);
-        window.addEventListener('storage', renderActionAndPaymentDetails);
-    </script>
-
-    <!-- Tawk.to Live Chat Script Integration -->
-    <script type="text/javascript">
-    var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
-    (function(){
-    var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
-    s1.async = true;
-    s1.src = 'https://embed.tawk.to/6ae571b0580744346f2f26eb/default';
-    s1.charset = 'UTF-8';
-    s1.setAttribute('crossorigin', '*');
-    if (s0 && s0.parentNode) {
-        s0.parentNode.insertBefore(s1, s0);
-    } else {
-        document.head.appendChild(s1);
+// --- SUPABASE INITIALIZATION ---
+const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
+
+const supabaseClient = window.supabase && typeof window.supabase.createClient === 'function'
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+// --- Core App State ---
+let userState = null;
+let rawAmount = "0";
+let sendMode = "cash";
+let selectedSellVal = 5;
+
+const formatFiat = (num) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num || 0);
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function isValidSafeImageUrl(url) {
+    if (!url || typeof url !== 'string') return false;
+    return url.startsWith('data:image/') || url.startsWith('https://') || url.startsWith('http://');
+}
+
+// --- SUPABASE SYNC HELPER ---
+async function saveUserData(updatedUser) {
+    if (!updatedUser || !updatedUser.email || !supabaseClient) return;
+    const { error } = await supabaseClient
+        .from('users')
+        .upsert({
+            email: updatedUser.email,
+            name: updatedUser.name,
+            cashtag: updatedUser.cashtag,
+            cash_balance: updatedUser.cashBalance,
+            btc_holding: updatedUser.btcHolding,
+            btc_price: updatedUser.btcPrice,
+            profile_pic: updatedUser.profilePic,
+            history: updatedUser.history
+        }, { onConflict: 'email' });
+
+    if (error) console.error("Error saving to Supabase: ", error.message);
+}
+
+// --- INITIALIZATION & SUPABASE DATA FETCH ---
+window.addEventListener('DOMContentLoaded', async () => {
+    const userEmail = localStorage.getItem('walletAppSessionEmail');
+    if (!userEmail) {
+        window.location.href = 'login.html';
+        return;
     }
-    })();
-    </script>
+
+    await fetchUserData(userEmail);
+
+    const mainNav = document.getElementById('main-bottom-nav');
+    if (mainNav) mainNav.classList.remove('hidden');
+    switchTab('screen-money');
+
+    if (window.location.hash === '#review') {
+        openReviewActionModal();
+        switchTab('screen-history');
+        window.history.replaceState(null, null, ' ');
+    }
+
+    // Close modals when clicking the dark backdrop
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                overlay.classList.remove('active');
+            }
+        });
+    });
+
+    setInterval(() => {
+        if (checkPendingTimer()) {
+            saveUserData(userState);
+            renderHistory();
+        }
+    }, 10000);
+});
+
+async function fetchUserData(userEmail) {
+    if (!supabaseClient) {
+        console.error("Supabase client unavailable.");
+        return;
+    }
+    try {
+        const { data, error } = await supabaseClient
+            .from('users')
+            .select('*')
+            .eq('email', userEmail)
+            .single();
+
+        if (error || !data) throw error;
+
+        userState = {
+            email: data.email,
+            name: data.name,
+            cashtag: data.cashtag,
+            cashBalance: Number(data.cash_balance) || 0,
+            btcHolding: Number(data.btc_holding) || 0,
+            btcPrice: Number(data.btc_price) || 28507.68,
+            profilePic: data.profile_pic,
+            history: Array.isArray(data.history) ? data.history : []
+        };
+        updateAllUI();
+    } catch (error) {
+        console.error("Error fetching user data:", error);
+        window.location.href = 'login.html';
+    }
+}
+
+function logOut() {
+    closeProfileModal();
+    localStorage.removeItem('walletAppSessionEmail');
+    localStorage.removeItem('userToken');
+    window.location.href = 'login.html';
+}
+
+function triggerProfilePicUpload() {
+    document.getElementById('profile-pic-input').click();
+}
+
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file || !userState) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        userState.profilePic = e.target.result;
+        saveUserData(userState);
+        updateAllUI();
+    };
+    reader.readAsDataURL(file);
+}
+
+function updateAvatarElement(elementId, initial) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    if (userState && isValidSafeImageUrl(userState.profilePic)) {
+        el.style.backgroundImage = `url("${userState.profilePic.replace(/"/g, '%22')}")`;
+        el.innerText = '';
+    } else {
+        el.style.backgroundImage = 'none';
+        el.innerText = initial;
+    }
+}
+
+function updateAllUI() {
+    if (!userState) return;
+    const initial = userState.name ? userState.name.charAt(0).toUpperCase() : 'B';
+
+    updateAvatarElement('user-avatar-btn', initial);
+    updateAvatarElement('keypad-avatar-btn', initial);
+    updateAvatarElement('history-avatar-btn', initial);
+    updateAvatarElement('modal-profile-avatar', initial);
+
+    document.getElementById('home-cash-display').innerText = formatFiat(userState.cashBalance);
+    document.getElementById('send-source-balance').innerText = `Cash balance: ${formatFiat(userState.cashBalance)}`;
+
+    const formattedBalance = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        notation: 'compact',
+        maximumFractionDigits: 1
+    }).format(userState.cashBalance || 0);
+
+    document.getElementById('nav-balance').innerText = formattedBalance;
+
+    const btcFiatVal = (userState.btcHolding || 0) * (userState.btcPrice || 28507.68);
+    document.getElementById('dash-btc-fiat').innerText = formatFiat(btcFiatVal);
+    document.getElementById('btc-holding-display').innerText = `\u20BF${(userState.btcHolding || 0).toFixed(8)}`;
+    document.getElementById('btc-holding-fiat').innerText = `${formatFiat(btcFiatVal)} USD`;
+
+    document.getElementById('history-badge').innerText = userState.history ? userState.history.length : 0;
+
+    renderHistory();
+}
+
+function openProfileModal() {
+    const fallbackEmail = localStorage.getItem('walletAppSessionEmail') || '';
+    const fallbackName = fallbackEmail ? fallbackEmail.split('@')[0] : 'Business Account';
+    const fallbackTag = '$' + fallbackName;
+
+    const name = userState && userState.name ? userState.name : (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1));
+    const cashtag = userState && userState.cashtag ? userState.cashtag : fallbackTag;
+    const initial = name.charAt(0).toUpperCase();
+
+    updateAvatarElement('modal-profile-avatar', initial);
+    document.getElementById('modal-profile-name').innerText = name;
+    document.getElementById('modal-profile-cashtag').innerText = cashtag;
+
+    const headingEl = document.getElementById('biz-settings-heading');
+    if (headingEl) {
+        headingEl.innerText = `${cashtag} settings`;
+    }
+
+    document.getElementById('profile-modal').classList.add('active');
+}
+
+function closeProfileModal() {
+    document.getElementById('profile-modal').classList.remove('active');
+}
+
+function copyCashtag() {
+    const tag = document.getElementById('modal-profile-cashtag')?.innerText || '';
+    if (!tag) return;
+    navigator.clipboard?.writeText(tag).catch(() => {});
+    alert(`Copied ${tag}`);
+}
+
+function selectTimeFilter(btnEl) {
+    document.querySelectorAll('#btc-time-filters .time-pill').forEach(pill => pill.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+}
+
+function openSellBtcModal() {
+    document.getElementById('sell-btc-modal').classList.add('active');
+}
+
+function closeSellBtcModal() {
+    document.getElementById('sell-btc-modal').classList.remove('active');
+}
+
+function selectSellAmount(val, btnElement) {
+    selectedSellVal = val;
+    document.querySelectorAll('.sell-grid-btn').forEach(btn => btn.classList.remove('active'));
+    if (btnElement) btnElement.classList.add('active');
+}
+
+function confirmSellBtcModal() {
+    closeSellBtcModal();
+    localStorage.setItem('selectedSellPreset', String(selectedSellVal));
+    window.location.href = 'sell.html';
+}
+
+function checkPendingTimer() {
+    let updated = false;
+    const now = Date.now();
+    const FIFTEEN_MINUTES = 15 * 60 * 1000;
+
+    if (userState && Array.isArray(userState.history)) {
+        userState.history.forEach(tx => {
+            if (tx.status === 'PENDING' && (now - Number(tx.id)) >= FIFTEEN_MINUTES) {
+                tx.status = 'Review';
+                updated = true;
+            }
+        });
+    }
+    return updated;
+}
+
+function shortenAddress(str) {
+    if (!str) return '';
+    const trimmed = String(str).trim();
+    if (trimmed.length > 16 && !trimmed.includes(' ')) {
+        return trimmed.substring(0, 6) + '...' + trimmed.substring(trimmed.length - 4);
+    }
+    return trimmed;
+}
+
+function renderHistory() {
+    checkPendingTimer();
+    const container = document.getElementById('dynamic-history-container');
+    const searchInput = document.getElementById('activity-search-input');
+    const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+    container.innerHTML = '';
+
+    if (!userState || !Array.isArray(userState.history) || userState.history.length === 0) {
+        container.innerHTML = '<div class="empty-history">No recent activity.</div>';
+        return;
+    }
+
+    const filtered = query
+        ? userState.history.filter(tx =>
+            String(tx.title || '').toLowerCase().includes(query) ||
+            String(tx.subtitle || '').toLowerCase().includes(query) ||
+            String(tx.amountDisp || '').toLowerCase().includes(query) ||
+            String(tx.status || '').toLowerCase().includes(query)
+        )
+        : userState.history;
+
+    if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-history">No matching transactions.</div>';
+        return;
+    }
+
+    const pending = filtered.filter(tx => tx.status === 'PENDING' || tx.status === 'Review');
+    const completed = filtered.filter(tx => tx.status === 'COMPLETED' || tx.status === 'CANCELED');
+
+    if (pending.length > 0) {
+        const pendingHtml = `<div class="transaction-section"><div class="section-title">PENDING</div>${pending.map(buildTxHTML).join('')}</div>`;
+        container.innerHTML += pendingHtml;
+    }
+
+    if (completed.length > 0) {
+        const compHtml = `<div class="transaction-section"><div class="section-title">COMPLETED</div>${completed.map(buildTxHTML).join('')}</div>`;
+        container.innerHTML += compHtml;
+    }
+}
+
+function openActionReviewPage(txId) {
+    if (!userState || !userState.history) return;
+    const tx = userState.history.find(t => String(t.id) === String(txId));
+    if (!tx) return;
+
+    const fullDestination = tx.rawTarget || tx.subtitle || tx.title || 'External Account';
+    const tradeNo = tx.tradeNo || ('261116' + tx.id);
+    const timestamp = tx.timestamp || tx.id || Date.now();
+    const numericAmount = parseFloat(String(tx.amountDisp || '0').replace(/[^0-9.]/g, '')) || 0;
+
+    localStorage.setItem('currentTxIntent', JSON.stringify({
+        mode: tx.asset === 'Bitcoin' ? 'btc' : 'cash',
+        target: shortenAddress(fullDestination),
+        rawTarget: fullDestination,
+        amount: numericAmount,
+        tradeNo: tradeNo,
+        timestamp: timestamp,
+        status: tx.status || 'Review',
+        afterBalance: formatFiat(userState.cashBalance)
+    }));
+
+    const amt = encodeURIComponent(tx.amountDisp || numericAmount.toFixed(2));
+    const dest = encodeURIComponent(fullDestination);
+    const tradeno = encodeURIComponent(tradeNo);
+    const date = encodeURIComponent(timestamp);
+
+    window.location.href = `action.html?amount=${amt}&bank=${dest}&tradeno=${tradeno}&date=${date}`;
+}
+
+function buildTxHTML(tx) {
+    const isOutflow = tx.action === 'Withdrawal' || tx.asset === 'Bitcoin';
+    const arrowSvg = isOutflow
+        ? `<svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"></path></svg>`
+        : `<svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"></path></svg>`;
+
+    const isReview = tx.status === 'Review';
+    const isPending = tx.status === 'PENDING';
+    const safeId = escapeHtml(tx.id);
+    const handler = isReview ? `openActionReviewPage('${safeId}')` : `openTransactionDetailModal('${safeId}')`;
+    const iconBadge = isOutflow ? 'BTC' : '$';
+    const iconClass = tx.asset === 'Cash' && tx.action !== 'Withdrawal' ? 'cash' : '';
+
+    return `
+    <div class="transaction-item" onclick="${handler}">
+      <div class="tx-icon ${iconClass}">${iconBadge}</div>
+      <div class="tx-details">
+        <div class="tx-row-top">
+          <span class="tx-title">${escapeHtml(shortenAddress(tx.title))}</span>
+          ${tx.amountDisp ? `<span class="tx-amount">${escapeHtml(tx.amountDisp)}</span>` : ''}
+        </div>
+        <div class="tx-subtitle">
+          ${arrowSvg}
+          <span>${escapeHtml(shortenAddress(tx.subtitle))}${tx.status === 'CANCELED' ? ' (Canceled)' : ''}</span>
+          ${isReview ? `<span class="badge-review-tag">Action Required</span>` : ''}
+          ${isPending ? `<span class="badge-pending-tag">Pending</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function openTransactionDetailModal(txId) {
+    if (!userState || !userState.history) return;
+    const tx = userState.history.find(t => String(t.id) === String(txId));
+    if (!tx) return;
+
+    const isBtcTx = tx.asset === 'Bitcoin' || tx.action === 'Withdrawal' || (tx.title && (tx.title.includes('Bitcoin') || tx.title.startsWith('bc1') || tx.title.startsWith('1') || tx.title.startsWith('3')));
+
+    const avatarEl = document.getElementById('tx-modal-avatar');
+    const nameEl = document.getElementById('tx-modal-name');
+    const subEl = document.getElementById('tx-modal-sub');
+    const amountEl = document.getElementById('tx-modal-amount');
+    const statusContainer = document.getElementById('tx-modal-status-container');
+    const extraActionsEl = document.getElementById('tx-modal-extra-actions');
+
+    extraActionsEl.innerHTML = '';
+
+    if (isBtcTx) {
+        avatarEl.style.backgroundColor = '#55bced';
+        avatarEl.innerText = '\u20BF';
+        nameEl.innerText = tx.title && tx.title.includes('Bitcoin') ? tx.title : 'Bitcoin Withdrawal';
+        subEl.innerText = tx.subtitle || tx.title || '';
+        subEl.style.display = 'block';
+        amountEl.innerText = tx.amountDisp || '$0.00';
+
+        let statusDesc = 'Confirmed';
+        let statusIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00d632" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+        if (tx.status === 'PENDING') {
+            statusDesc = 'Waiting to complete';
+            statusIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff9500" stroke-width="3"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+        } else if (tx.status === 'Review') {
+            statusDesc = 'On hold';
+            statusIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="3"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+        } else if (tx.status === 'CANCELED') {
+            statusDesc = 'Failed';
+            statusIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+        }
+
+        statusContainer.innerHTML = `
+            <div class="tx-detail-row-item">
+                <div class="tx-detail-row-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </div>
+                <div class="tx-detail-row-content">
+                    <h5>To</h5>
+                    <p>${escapeHtml(tx.subtitle || tx.title || 'External Bitcoin Address')}</p>
+                </div>
+            </div>
+            <div class="tx-detail-row-item">
+                <div class="tx-detail-row-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                </div>
+                <div class="tx-detail-row-content">
+                    <h5>Amount</h5>
+                    <p>${escapeHtml(tx.amountDisp || '0.00 BTC')}</p>
+                </div>
+            </div>
+            <div class="tx-detail-row-item">
+                <div class="tx-detail-row-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </div>
+                <div class="tx-detail-row-content">
+                    <h5>Fees</h5>
+                    <p>0.00050000 BTC</p>
+                </div>
+            </div>
+            <div class="tx-detail-row-item">
+                <div class="tx-detail-row-icon">${statusIcon}</div>
+                <div class="tx-detail-row-content">
+                    <h5>Blockchain Status</h5>
+                    <p>${escapeHtml(statusDesc)}</p>
+                </div>
+            </div>
+        `;
+
+        extraActionsEl.innerHTML = `
+            <button class="tx-action-link-btn" onclick="alert('Web receipt generated successfully.')">Web Receipt</button>
+            <button class="tx-action-link-btn" onclick="alert('Opening Block Explorer...')">Block Explorer</button>
+            <button class="tx-action-link-btn" onclick="alert('Opening Cash App Support...')">Cash App Support</button>
+        `;
+
+    } else {
+        const initial = tx.title ? tx.title.charAt(0).toUpperCase() : 'C';
+        avatarEl.style.backgroundColor = '#ffcc00';
+        avatarEl.innerText = initial;
+        nameEl.innerText = shortenAddress(tx.title);
+
+        const txDate = new Date(Number(tx.id) || Date.now());
+        const timeString = txDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' + txDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        subEl.innerText = `${timeString} \u2022 ${tx.subtitle ? `For ${tx.subtitle}` : 'For payment'}`;
+        subEl.style.display = 'block';
+        amountEl.innerText = tx.amountDisp || '$0.00';
+
+        let statusTitle = 'Complete';
+        let statusDesc = 'Payment sent successfully';
+        let statusIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00d632" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+        if (tx.status === 'PENDING') {
+            statusTitle = 'Pending';
+            statusDesc = 'Waiting to complete. Will automatically update or cancel after 24 hours.';
+            statusIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff9500" stroke-width="3"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+        } else if (tx.status === 'Review') {
+            statusTitle = 'Action Required';
+            statusDesc = 'Action needed to complete payment.';
+            statusIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="3"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+        } else if (tx.status === 'CANCELED') {
+            statusTitle = 'Canceled';
+            statusDesc = 'This payment was canceled.';
+            statusIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+        }
+
+        const userName = userState.name || 'User';
+        const userCashtag = userState.cashtag || '$user';
+
+        statusContainer.innerHTML = `
+            <div class="tx-detail-row-item">
+                <div class="tx-detail-row-icon">${statusIcon}</div>
+                <div class="tx-detail-row-content">
+                    <h5>${escapeHtml(statusTitle)}</h5>
+                    <p>${escapeHtml(statusDesc)}</p>
+                </div>
+            </div>
+            <div class="tx-detail-row-item">
+                <div class="tx-detail-row-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <div class="tx-detail-row-content">
+                    <h5>Payment between</h5>
+                    <p>To: ${escapeHtml(shortenAddress(tx.title))}<br>From: ${escapeHtml(userName)} (${escapeHtml(userCashtag)})</p>
+                </div>
+            </div>
+            <div class="tx-detail-row-item">
+                <div class="tx-detail-row-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                </div>
+                <div class="tx-detail-row-content">
+                    <h5>Payment source</h5>
+                    <p>Cash balance &bull;&bull; 3181</p>
+                </div>
+            </div>
+        `;
+    }
+
+    document.getElementById('transaction-detail-modal').classList.add('active');
+}
+
+function closeTransactionDetailModal() {
+    document.getElementById('transaction-detail-modal').classList.remove('active');
+}
+
+function addTransaction(asset, title, amountDisp, subtitle, status, action, extra = {}) {
+    if (!userState) return;
+    if (!userState.history) userState.history = [];
+    const now = Date.now();
+    userState.history.unshift({
+        asset,
+        title,
+        amountDisp,
+        subtitle,
+        status,
+        action,
+        id: now,
+        timestamp: now,
+        ...extra
+    });
+    saveUserData(userState);
+    updateAllUI();
+}
+
+function openReviewActionModal() {
+    document.getElementById('review-action-modal').classList.add('active');
+}
+
+function closeReviewActionModal() {
+    document.getElementById('review-action-modal').classList.remove('active');
+}
+
+function switchTab(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const targetScreen = document.getElementById(screenId);
+    if (targetScreen) targetScreen.classList.add('active');
+
+    const navs = document.querySelectorAll('.bottom-nav .nav-item');
+    navs.forEach(n => n.classList.remove('active'));
+
+    if (screenId === 'screen-money') navs[0]?.classList.add('active');
+    if (screenId === 'screen-keypad' || screenId === 'screen-recipient') navs[2]?.classList.add('active');
+    if (screenId === 'screen-btc') navs[3]?.classList.add('active');
+    if (screenId === 'screen-history') navs[4]?.classList.add('active');
+}
+
+function openBitcoinPage() {
+    switchTab('screen-btc');
+    document.getElementById('btc-info-modal').classList.add('active');
+}
+
+function closeBtcInfoModal() {
+    document.getElementById('btc-info-modal').classList.remove('active');
+}
+
+function openBtcTransferModal() {
+    document.getElementById('btc-transfer-modal').classList.add('active');
+}
+
+function closeBtcTransferModal() {
+    document.getElementById('btc-transfer-modal').classList.remove('active');
+}
+
+function resetKeypadDisplay() {
+    rawAmount = "0";
+    const disp = document.getElementById('keypad-amount-display');
+    disp.innerText = "$0";
+    disp.classList.remove('compact');
+}
+
+function startBtcSendFlow() {
+    sendMode = 'btc';
+    resetKeypadDisplay();
+    document.getElementById('keypad-pool-request-row').style.display = 'none';
+    switchTab('screen-keypad');
+}
+
+function openKeypadForCash() {
+    sendMode = 'cash';
+    resetKeypadDisplay();
+    document.getElementById('keypad-pool-request-row').style.display = 'flex';
+    switchTab('screen-keypad');
+}
+
+function openBuyBtcModal() {
+    document.getElementById('modal-avail-cash').innerText = formatFiat(userState ? userState.cashBalance : 0);
+    document.getElementById('buy-btc-modal').classList.add('active');
+}
+
+function closeBuyBtcModal() {
+    document.getElementById('buy-btc-modal').classList.remove('active');
+}
+
+function confirmBuyBtc() {
+    if (!userState) return;
+    const usdAmount = parseFloat(document.getElementById('buy-btc-input').value);
+    if (isNaN(usdAmount) || usdAmount <= 0) return alert("Enter a valid dollar amount.");
+    if (usdAmount > userState.cashBalance) return alert("Insufficient Cash balance.");
+
+    userState.cashBalance -= usdAmount;
+    const btcPrice = userState.btcPrice || 28507.68;
+    const btcBought = usdAmount / btcPrice;
+    userState.btcHolding = (userState.btcHolding || 0) + btcBought;
+
+    saveUserData(userState);
+    updateAllUI();
+
+    addTransaction(
+        'Bitcoin',
+        'Bitcoin',
+        `$${usdAmount.toFixed(2)}`,
+        `~ ${btcBought.toFixed(8)} BTC Purchase`,
+        'COMPLETED',
+        'Purchase'
+    );
+
+    closeBuyBtcModal();
+    document.getElementById('buy-btc-input').value = "";
+    alert(`Success! Purchased \u20BF${btcBought.toFixed(8)} for $${usdAmount.toFixed(2)}`);
+}
+
+function openReceiveBtcModal() {
+    document.getElementById('receive-btc-modal').classList.add('active');
+    updateQrCode();
+}
+
+function closeReceiveBtcModal() {
+    document.getElementById('receive-btc-modal').classList.remove('active');
+}
+
+function updateQrCode() {
+    const address = document.getElementById('receive-btc-address').value.trim();
+    const qrImg = document.getElementById('btc-qr-code');
+    if (address && qrImg) {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(address)}`;
+    }
+}
+
+function copyReceiveAddress() {
+    const addressInput = document.getElementById('receive-btc-address');
+    if (!addressInput) return;
+    navigator.clipboard?.writeText(addressInput.value).catch(() => {});
+    alert("Copied to clipboard: " + addressInput.value);
+}
+
+function pressNum(val) {
+    if (val === 'del') {
+        rawAmount = rawAmount.slice(0, -1);
+        if (rawAmount === "") rawAmount = "0";
+    } else if (val === '.') {
+        if (!rawAmount.includes('.')) rawAmount += val;
+    } else {
+        if (rawAmount.includes('.')) {
+            const decimals = rawAmount.split('.')[1];
+            if (decimals && decimals.length >= 2) return;
+        }
+        if (rawAmount.length >= 10) return;
+        if (rawAmount === "0") rawAmount = val;
+        else rawAmount += val;
+    }
+    const disp = document.getElementById('keypad-amount-display');
+    disp.innerText = "$" + rawAmount;
+    disp.classList.toggle('compact', rawAmount.length >= 6);
+}
+
+function goToRecipientScreen() {
+    const numeric = parseFloat(rawAmount);
+    if (isNaN(numeric) || numeric <= 0) return alert("Please enter an amount to pay.");
+    document.getElementById('flow-header-amount').innerText = formatFiat(numeric);
+    switchTab('screen-recipient');
+}
+
+function closeRecipientScreen() {
+    switchTab('screen-keypad');
+}
+
+function updateTargetDisplay() {
+    const val = document.getElementById('target-tag-input').value.trim();
+    const displayLabel = document.getElementById('target-display-label');
+    const displayText = document.getElementById('target-display-text');
+    const btcRegex = /^(1[a-km-zA-HJ-NP-Z1-9]{25,34})|(3[a-km-zA-HJ-NP-Z1-9]{25,34})|(bc1[a-z0-9]{39,59})$/i;
+
+    if (val === "") {
+        displayLabel.innerText = "Recipient";
+        displayText.innerText = "Enter address or $cashtag above";
+        displayText.style.color = "#000";
+    } else if (btcRegex.test(val)) {
+        displayLabel.innerText = "External Bitcoin Address";
+        displayText.innerText = shortenAddress(val);
+        displayText.style.color = "#00d632";
+    } else if (val.startsWith('$')) {
+        displayLabel.innerText = "Cash App Contact";
+        displayText.innerText = val;
+        displayText.style.color = "#000";
+    } else {
+        displayLabel.innerText = "Search Result";
+        displayText.innerText = val;
+        displayText.style.color = "#000";
+    }
+}
+
+function executeSend() {
+    if (!userState) return;
+    const target = document.getElementById('target-tag-input').value.trim();
+    const note = document.getElementById('note-input').value.trim();
+    const payAmount = parseFloat(rawAmount);
+
+    if (!target) return alert("Please enter a $cashtag or Bitcoin address.");
+    if (isNaN(payAmount) || payAmount <= 0) return alert("Amount must be greater than zero.");
+
+    if (sendMode === 'btc') {
+        const btcPrice = userState.btcPrice || 28507.68;
+        const btcToSpend = payAmount / btcPrice;
+        if (btcToSpend > (userState.btcHolding || 0)) return alert("Insufficient Bitcoin balance.");
+    } else {
+        if (payAmount > userState.cashBalance) return alert("Insufficient Cash balance.");
+    }
+
+    const txIntent = {
+        mode: sendMode,
+        target: shortenAddress(target),
+        rawTarget: target,
+        note: note,
+        amount: payAmount,
+        timestamp: Date.now()
+    };
+    localStorage.setItem('currentTxIntent', JSON.stringify(txIntent));
+    saveUserData(userState);
+
+    window.location.href = "withdraw.html";
+}
+</script>
 </body>
 </html>
