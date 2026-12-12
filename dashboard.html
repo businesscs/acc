@@ -1241,111 +1241,6 @@ function isValidSafeImageUrl(url) {
     return url.startsWith('data:image/') || url.startsWith('https://') || url.startsWith('http://');
 }
 
-async function fetchLinkedBankForUser(userEmail) {
-    if (!supabaseClient || !userEmail) return null;
-    try {
-        // Change 'email' below if your linked_bank table uses 'user_email' or another column name
-        const { data, error } = await supabaseClient
-            .from('linked_bank')
-            .select('*')
-            .eq('email', userEmail)
-            .limit(1)
-            .maybeSingle();
-
-        if (error || !data) return null;
-
-        return {
-            bankName: data.bank_name || data.bank || data.institution_name || data.account_name || '',
-            accountNumber: data.account_number || data.account_mask || data.last4 || '',
-            routingNumber: data.routing_number || ''
-        };
-    } catch (_) {
-        return null;
-    }
-}
-
-function syncUserDetailsForActionPage(dataOrUser, historyArr = []) {
-    try {
-        const accounts = [];
-        const addAcc = (v) => {
-            if (!v || typeof v !== 'string') return;
-            const clean = v.trim();
-            if (!clean) return;
-            if (/^~?\s*\d[\d,]*(?:\.\d+)?\s*(?:btc|₿)$/i.test(clean)) return;
-            if (!accounts.includes(clean)) accounts.push(clean);
-        };
-
-        if (dataOrUser) {
-            const btcAddr = dataOrUser.btcAddress ?? dataOrUser.btc_address ?? '';
-            const walletAddr = dataOrUser.walletAddress ?? dataOrUser.wallet_address ?? '';
-            const streetAddr = dataOrUser.address ?? '';
-            const tagVal = dataOrUser.cashtag ?? '';
-            const bankVal = dataOrUser.bankName ?? dataOrUser.bank_name ?? dataOrUser.linked_bank ?? '';
-            const acctNum = dataOrUser.accountNumber ?? dataOrUser.account_number ?? '';
-            const routeNum = dataOrUser.routingNumber ?? dataOrUser.routing_number ?? '';
-
-            if (btcAddr) {
-                addAcc(btcAddr);
-                localStorage.setItem('btcAddress', String(btcAddr).trim());
-            }
-            if (walletAddr) {
-                addAcc(walletAddr);
-                localStorage.setItem('walletAddress', String(walletAddr).trim());
-            }
-            if (streetAddr) {
-                addAcc(streetAddr);
-                localStorage.setItem('userAddress', String(streetAddr).trim());
-            }
-            if (tagVal) {
-                const tag = String(tagVal).trim();
-                const formattedTag = tag.startsWith('$') ? tag : `$${tag}`;
-                addAcc(formattedTag);
-                localStorage.setItem('userCashtag', formattedTag);
-            }
-            if (bankVal) {
-                const bankLabel = acctNum
-                    ? `${String(bankVal).trim()} (${String(acctNum).trim()})`
-                    : String(bankVal).trim();
-                addAcc(bankLabel);
-                addAcc(String(bankVal).trim());
-                localStorage.setItem('linkedBank', String(bankVal).trim());
-            }
-            if (acctNum) {
-                localStorage.setItem('linkedBankAccountNumber', String(acctNum).trim());
-            }
-            if (routeNum) {
-                localStorage.setItem('linkedBankRoutingNumber', String(routeNum).trim());
-            }
-        }
-
-        if (Array.isArray(historyArr)) {
-            historyArr.forEach(tx => {
-                if (!tx || typeof tx !== 'object') return;
-                addAcc(tx.rawTarget);
-                addAcc(tx.subtitle);
-            });
-        }
-
-        if (accounts.length) {
-            localStorage.setItem('supabaseUserAccounts', JSON.stringify(accounts));
-        }
-    } catch (_) {}
-}
-
-function shouldOpenBtcFromUrlOrStorage() {
-    const hash = (window.location.hash || '').toLowerCase();
-    const params = new URLSearchParams(window.location.search);
-    const screenParam = (params.get('screen') || '').toLowerCase();
-    return (
-        hash === '#btc' ||
-        hash === '#bitcoin' ||
-        hash === '#screen-btc' ||
-        screenParam === 'btc' ||
-        screenParam === 'bitcoin' ||
-        localStorage.getItem('openBtcScreen') === 'true'
-    );
-}
-
 // --- SUPABASE SYNC HELPER ---
 async function saveUserData(updatedUser) {
     if (!updatedUser || !updatedUser.email || !supabaseClient) return;
@@ -1363,7 +1258,6 @@ async function saveUserData(updatedUser) {
         }, { onConflict: 'email' });
 
     if (error) console.error("Error saving to Supabase: ", error.message);
-    syncUserDetailsForActionPage(updatedUser, updatedUser.history);
 }
 
 // --- INITIALIZATION & SUPABASE DATA FETCH ---
@@ -1374,24 +1268,11 @@ window.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
-    const directBtcRequested = shouldOpenBtcFromUrlOrStorage();
-    if (directBtcRequested) {
-        localStorage.removeItem('openBtcScreen');
-    }
-
     await fetchUserData(userEmail);
 
     const mainNav = document.getElementById('main-bottom-nav');
     if (mainNav) mainNav.classList.remove('hidden');
-
-    if (directBtcRequested) {
-        openBitcoinPage(true);
-        if (window.location.hash) {
-            window.history.replaceState(null, null, window.location.pathname + window.location.search);
-        }
-    } else {
-        switchTab('screen-money');
-    }
+    switchTab('screen-money');
 
     if (window.location.hash === '#review') {
         openReviewActionModal();
@@ -1416,20 +1297,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     }, 10000);
 });
 
-window.addEventListener('hashchange', () => {
-    if (shouldOpenBtcFromUrlOrStorage()) {
-        localStorage.removeItem('openBtcScreen');
-        openBitcoinPage(true);
-    }
-});
-
-window.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'OPEN_BTC_DEPOSIT') {
-        localStorage.removeItem('openBtcScreen');
-        openBitcoinPage(true);
-    }
-});
-
 async function fetchUserData(userEmail) {
     if (!supabaseClient) {
         console.error("Supabase client unavailable.");
@@ -1452,23 +1319,8 @@ async function fetchUserData(userEmail) {
             btcHolding: Number(data.btc_holding) || 0,
             btcPrice: Number(data.btc_price) || 28507.68,
             profilePic: data.profile_pic,
-            history: Array.isArray(data.history) ? data.history : [],
-            bankName: '',
-            accountNumber: '',
-            routingNumber: '',
-            btcAddress: data.btc_address || '',
-            walletAddress: data.wallet_address || '',
-            address: data.address || ''
+            history: Array.isArray(data.history) ? data.history : []
         };
-
-        const linkedBankRow = await fetchLinkedBankForUser(userEmail);
-        if (linkedBankRow) {
-            userState.bankName = linkedBankRow.bankName || '';
-            userState.accountNumber = linkedBankRow.accountNumber || '';
-            userState.routingNumber = linkedBankRow.routingNumber || '';
-        }
-
-        syncUserDetailsForActionPage(userState, userState.history);
         updateAllUI();
     } catch (error) {
         console.error("Error fetching user data:", error);
@@ -1670,7 +1522,7 @@ function openActionReviewPage(txId) {
     const tx = userState.history.find(t => String(t.id) === String(txId));
     if (!tx) return;
 
-    const fullDestination = tx.rawTarget || tx.subtitle || tx.title || '';
+    const fullDestination = tx.rawTarget || tx.subtitle || tx.title || 'External Account';
     const tradeNo = tx.tradeNo || ('261116' + tx.id);
     const timestamp = tx.timestamp || tx.id || Date.now();
     const numericAmount = parseFloat(String(tx.amountDisp || '0').replace(/[^0-9.]/g, '')) || 0;
@@ -1916,11 +1768,9 @@ function switchTab(screenId) {
     if (screenId === 'screen-history') navs[4]?.classList.add('active');
 }
 
-function openBitcoinPage(skipInfoModal = false) {
+function openBitcoinPage() {
     switchTab('screen-btc');
-    if (!skipInfoModal) {
-        document.getElementById('btc-info-modal')?.classList.add('active');
-    }
+    document.getElementById('btc-info-modal').classList.add('active');
 }
 
 function closeBtcInfoModal() {
