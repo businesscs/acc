@@ -20,8 +20,8 @@
             --btn-circle-hover: #e5e7eb;
             --accent-navy: #0b3c5d;
             --accent-navy-hover: #082d46;
-            --accent-rust: #b85042;
-            --accent-rust-hover: #9f4134;
+            --accent-cashapp: #00d632;
+            --accent-cashapp-dark: #00b82b;
             --clock-ring: #9ec5d8;
         }
 
@@ -182,17 +182,83 @@
             text-overflow: ellipsis;
         }
 
+        /* Linked Account Pill */
+        .linked-account-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background-color: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 18px;
+        }
+
+        .linked-account-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .linked-account-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background-color: rgba(0, 214, 50, 0.14);
+            color: #008c1f;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .linked-account-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .linked-account-type {
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-muted);
+        }
+
+        .linked-account-value {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .linked-pill-badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background-color: #dcfce7;
+            color: #166534;
+            flex-shrink: 0;
+        }
+
         /* View 1: Next Steps / Action View */
         .clock-emblem-wrap {
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 12px 0 28px;
+            margin: 8px 0 22px;
         }
 
         .clock-emblem {
-            width: 86px;
-            height: 86px;
+            width: 82px;
+            height: 82px;
             border-radius: 50%;
             border: 6px solid var(--clock-ring);
             background-color: #ffffff;
@@ -205,7 +271,7 @@
         .clock-hand-hour {
             position: absolute;
             width: 2.5px;
-            height: 20px;
+            height: 19px;
             background-color: #374151;
             border-radius: 2px;
             bottom: 50%;
@@ -217,7 +283,7 @@
         .clock-hand-minute {
             position: absolute;
             width: 2.5px;
-            height: 27px;
+            height: 25px;
             background-color: #374151;
             border-radius: 2px;
             bottom: 50%;
@@ -229,7 +295,7 @@
         .clock-hand-second {
             position: absolute;
             width: 1.8px;
-            height: 25px;
+            height: 23px;
             background-color: #c94a4a;
             border-radius: 2px;
             top: 50%;
@@ -252,14 +318,14 @@
             font-weight: 600;
             letter-spacing: -0.02em;
             color: var(--text-primary);
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .lead-copy {
             font-size: 16px;
             line-height: 1.48;
             color: var(--text-primary);
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             word-break: break-word;
         }
 
@@ -274,8 +340,8 @@
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 18px;
-            margin-bottom: 24px;
+            gap: 16px;
+            margin-bottom: 20px;
         }
 
         .step-item {
@@ -312,7 +378,7 @@
             border: 1px solid var(--border-subtle);
             border-radius: 14px;
             padding: 12px 14px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             font-size: 13px;
             color: var(--text-secondary);
             display: flex;
@@ -333,25 +399,209 @@
             word-break: break-word;
         }
 
+        .cta-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: auto;
+        }
+
         .primary-cta-btn {
             width: 100%;
             padding: 16px 20px;
-            border-radius: 10px;
+            border-radius: 12px;
             border: none;
             background-color: var(--accent-navy);
             color: #ffffff;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.18s ease;
-            margin-top: auto;
+            transition: background-color 0.18s ease, transform 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .primary-cta-btn:hover {
             background-color: var(--accent-navy-hover);
         }
 
-        /* View 2: Payment Details View */
+        .primary-cta-btn:active {
+            transform: scale(0.99);
+        }
+
+        .cashapp-verify-btn {
+            background-color: var(--accent-cashapp);
+            color: #0b140d;
+        }
+
+        .cashapp-verify-btn:hover {
+            background-color: var(--accent-cashapp-dark);
+        }
+
+        .secondary-link-btn {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background-color: #ffffff;
+            color: var(--text-primary);
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .secondary-link-btn:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* View 2: Verify Account & Two Deposit Amounts */
+        .verify-hero {
+            text-align: center;
+            margin: 6px 0 20px;
+        }
+
+        .verify-icon-badge {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            margin: 0 auto 14px;
+            background-color: rgba(0, 214, 50, 0.14);
+            color: #008c1f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .verify-title {
+            font-size: 26px;
+            line-height: 1.22;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .verify-subtitle {
+            font-size: 14.5px;
+            line-height: 1.48;
+            color: var(--text-secondary);
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        .verify-divider {
+            height: 1px;
+            background-color: var(--border-subtle);
+            margin: 18px 0;
+        }
+
+        .verify-form-group {
+            margin-bottom: 18px;
+        }
+
+        .verify-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .verify-hint {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            line-height: 1.45;
+        }
+
+        .account-select-box {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #d1d5db;
+            background-color: #ffffff;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .account-select-box:focus {
+            border-color: var(--accent-cashapp);
+            box-shadow: 0 0 0 3px rgba(0, 214, 50, 0.16);
+        }
+
+        .cents-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .cents-input-card {
+            display: flex;
+            align-items: center;
+            border: 1.5px solid #d1d5db;
+            border-radius: 12px;
+            background-color: #ffffff;
+            overflow: hidden;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .cents-input-card:focus-within {
+            border-color: var(--accent-cashapp);
+            box-shadow: 0 0 0 3px rgba(0, 214, 50, 0.16);
+        }
+
+        .cents-prefix {
+            padding: 13px 11px;
+            background-color: #f8f9fa;
+            border-right: 1px solid var(--border-subtle);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .cents-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            padding: 13px 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: transparent;
+            min-width: 0;
+        }
+
+        .cents-input::placeholder {
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        .verify-error-msg {
+            display: none;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #b91c1c;
+        }
+
+        .verify-error-msg.visible {
+            display: block;
+        }
+
+        /* View 3: Payment Details View */
         .details-title {
             font-size: 32px;
             line-height: 1.18;
@@ -386,7 +636,7 @@
 
         .field-list {
             border-top: 1px solid var(--border-subtle);
-            margin-bottom: 28px;
+            margin-bottom: 22px;
         }
 
         .field-row {
@@ -410,30 +660,11 @@
             word-break: break-word;
         }
 
-        .cancel-cta-btn {
-            width: 100%;
-            padding: 16px 20px;
-            border-radius: 10px;
-            border: none;
-            background-color: var(--accent-rust);
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.18s ease;
-            margin-top: auto;
-        }
-
-        .cancel-cta-btn:hover {
-            background-color: var(--accent-rust-hover);
-        }
-
-        .action-feedback {
-            margin-top: 10px;
-            font-size: 13px;
-            text-align: center;
+        .processing-lock-note {
+            font-size: 15.5px;
+            line-height: 1.45;
             color: var(--text-secondary);
-            min-height: 18px;
+            margin-bottom: 16px;
         }
 
         /* Footer Help Section */
@@ -489,6 +720,20 @@
                 </button>
             </div>
 
+            <!-- Linked Account / Cashtag / Address Banner -->
+            <div class="linked-account-banner" id="linked-account-banner">
+                <div class="linked-account-info">
+                    <div class="linked-account-icon" id="linked-account-icon">
+                        <i class="fa-solid fa-dollar-sign" aria-hidden="true"></i>
+                    </div>
+                    <div class="linked-account-text">
+                        <span class="linked-account-type" id="linked-banner-type">Linked Account</span>
+                        <span class="linked-account-value" id="linked-banner-value">External Account</span>
+                    </div>
+                </div>
+                <span class="linked-pill-badge" id="linked-banner-status">Pending Verification</span>
+            </div>
+
             <div class="clock-emblem-wrap">
                 <div class="clock-emblem" aria-hidden="true">
                     <span class="clock-hand-hour"></span>
@@ -500,7 +745,7 @@
 
             <h1 class="heading-xl" id="next-steps-title">Next Steps</h1>
             <p class="lead-copy" id="next-steps-lead">
-                Your <strong id="display-destination">External Account</strong> has been added and is ready for payments.
+                Your <strong id="display-destination">External Account</strong> has been linked and is ready for verification.
             </p>
 
             <h2 class="section-heading-sm">Finish verifying to enable transfers:</h2>
@@ -509,18 +754,18 @@
                 <li class="step-item">
                     <span class="step-num">1.</span>
                     <div>
-                        <div class="step-title">Wait for two temporary deposits of less than $1</div>
+                        <div class="step-title">Open account verification &amp; enter both deposit amounts</div>
                         <div class="step-desc" id="step-1-desc">
-                            We will send these deposits to your <span id="step-1-dest">External Account</span> in 7-24 business hours.
+                            Enter both deposit amounts for <span id="step-1-dest">External Account</span> and click <strong>Verify</strong>.
                         </div>
                     </div>
                 </li>
                 <li class="step-item">
                     <span class="step-num">2.</span>
                     <div>
-                        <div class="step-title">Verify the deposit amounts</div>
+                        <div class="step-title">Enter both deposit amounts &amp; verify</div>
                         <div class="step-desc" id="step-2-desc">
-                            Sign in to verify account that carries your identity make two small deposits of $75 and $85 from that account to yours using your personal address on account. Once verified, you can transfer to and from this destination (<span id="step-2-target">External Account</span>).
+                            After verification is submitted, go back to your BTC page and send two deposits of <strong>$70</strong> and <strong>$80</strong> to your account using your personal account to complete transfers to and from <span id="step-2-target">External Account</span>.
                         </div>
                     </div>
                 </li>
@@ -532,24 +777,116 @@
                     <span id="next-steps-amount">$0.00</span>
                 </div>
                 <div class="meta-summary-row">
-                    <span id="next-steps-dest-label">Withdraw To</span>
+                    <span id="next-steps-dest-label">Linked Account</span>
                     <span id="next-steps-dest-val">External Account</span>
                 </div>
                 <div class="meta-summary-row">
+                    <span>Required Deposits</span>
+                    <span id="next-steps-deposits">$70 &amp; $80 (P Account)</span>
+                </div>
+                <div class="meta-summary-row">
                     <span>Status</span>
-                    <span id="next-steps-status">Pending</span>
+                    <span id="next-steps-status">Processing</span>
                 </div>
             </div>
 
-            <button type="button" class="primary-cta-btn" id="btn-go-payment-details" onclick="openPaymentDetailsView()">
-                Go to payment details
-            </button>
+            <div class="cta-stack">
+                <button type="button" class="primary-cta-btn cashapp-verify-btn" id="btn-go-verify-amounts" onclick="openVerifyDepositsView()">
+                    Verify deposit amounts
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </div>
         </section>
 
-        <!-- VIEW 2: PAYMENT DETAILS VIEW -->
-        <section id="view-payment-details" class="view-panel" aria-label="Payment details">
+        <!-- VIEW 2: VERIFY ACCOUNT & TWO DEPOSIT AMOUNTS (2ND PAGE BEFORE PAYMENT DETAILS) -->
+        <section id="view-verify-deposits" class="view-panel" aria-label="Verify deposit amounts">
             <div class="top-bar">
                 <button type="button" class="circle-btn" onclick="openNextStepsView()" aria-label="Back to Next Steps">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+
+                <button type="button" class="circle-btn" onclick="closeToDashboard()" aria-label="Close to dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="verify-hero">
+                <div class="verify-icon-badge" id="verify-header-icon">
+                    <i class="fa-solid fa-dollar-sign" aria-hidden="true"></i>
+                </div>
+                <h1 class="verify-title" id="verify-page-title">Verify your linked account</h1>
+                <p class="verify-subtitle" id="verify-page-subtitle">
+                    We sent two deposit amounts for verification. Enter both amounts below to <strong>verify</strong> before viewing payment details.
+                </p>
+            </div>
+
+            <div class="verify-divider"></div>
+
+            <div class="verify-form-group">
+                <label class="verify-label" for="verify-account-select" id="verify-account-label">
+                    All linked accounts ($Cashtag / Link / Address)
+                </label>
+                <select id="verify-account-select" class="account-select-box" onchange="handleLinkedAccountChange()">
+                    <!-- Populated dynamically with all accounts linked so far -->
+                </select>
+            </div>
+
+            <div class="verify-form-group">
+                <label class="verify-label" id="deposits-group-label">Deposits</label>
+                <p class="verify-hint" id="deposits-hint">
+                    Enter both deposit amounts for <strong id="verify-target-inline">External Account</strong>:
+                </p>
+
+                <div class="cents-grid">
+                    <div class="cents-input-card">
+                        <span class="cents-prefix" id="deposit-1-prefix">$0.</span>
+                        <input
+                            type="text"
+                            inputmode="decimal"
+                            id="deposit-amount-1"
+                            class="cents-input"
+                            placeholder="00"
+                            aria-label="First deposit amount"
+                            oninput="clearVerifyError()"
+                        >
+                    </div>
+
+                    <div class="cents-input-card">
+                        <span class="cents-prefix" id="deposit-2-prefix">$0.</span>
+                        <input
+                            type="text"
+                            inputmode="decimal"
+                            id="deposit-amount-2"
+                            class="cents-input"
+                            placeholder="00"
+                            aria-label="Second deposit amount"
+                            oninput="clearVerifyError()"
+                        >
+                    </div>
+                </div>
+
+                <div class="verify-error-msg" id="verify-error-msg" role="alert">
+                    Please enter both deposit amounts before clicking Verify.
+                </div>
+            </div>
+
+            <div class="cta-stack">
+                <button type="button" class="primary-cta-btn cashapp-verify-btn" id="btn-submit-verify" onclick="submitDepositVerification()">
+                    Verify
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: PAYMENT DETAILS VIEW -->
+        <section id="view-payment-details" class="view-panel" aria-label="Payment details">
+            <div class="top-bar">
+                <button type="button" class="circle-btn" onclick="openVerifyDepositsView()" aria-label="Back to deposit verification">
                     <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="15 18 9 12 15 6"></polyline>
                     </svg>
@@ -566,9 +903,9 @@
             <h1 class="details-title" id="details-page-title">Payment details</h1>
             <div class="details-amount" id="details-amount">$0.00</div>
 
-            <div class="details-date-line" id="details-scheduled-date">Pay on Tuesday, December 8, 2026</div>
+            <div class="details-date-line" id="details-scheduled-date">Pay on Friday, December 4, 2026</div>
             <p class="details-timing-note" id="details-timing-note">
-                Most bank accounts update within 3 days, but the exact timing depends on your bank. Applicable tax charges are also included in this transfer.
+                Once verified, go back to your BTC page and send two deposits of $70 and $80 to your account using your personal account to complete transfers to and from your linked account. Applicable tax charges are also included in this transfer.
             </p>
 
             <div class="field-list">
@@ -578,7 +915,15 @@
                 </div>
                 <div class="field-row">
                     <div class="field-label">Pay from</div>
-                    <div class="field-value" id="detail-pay-from">Primary Balance</div>
+                    <div class="field-value" id="detail-pay-from">Cash App Balance</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Entered deposit amounts</div>
+                    <div class="field-value" id="detail-verified-deposits">Pending entry</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Personal account BTC deposit requirement</div>
+                    <div class="field-value" id="detail-btc-deposits">$70 &amp; $80 from Personal Account</div>
                 </div>
                 <div class="field-row">
                     <div class="field-label">Tax charge</div>
@@ -587,8 +932,8 @@
                 <div class="field-row">
                     <div class="field-label">Status</div>
                     <div class="field-value">
-                        <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
-                        <span id="detail-status">Pending</span>
+                        <i class="fa-solid fa-hourglass" aria-hidden="true"></i>
+                        <span id="detail-status">Processing</span>
                     </div>
                 </div>
                 <div class="field-row">
@@ -597,10 +942,16 @@
                 </div>
             </div>
 
-            <button type="button" class="cancel-cta-btn" id="btn-cancel-payment" onclick="handleCancelPayment()">
-                Cancel
-            </button>
-            <div class="action-feedback" id="payment-action-feedback"></div>
+            <p class="processing-lock-note" id="processing-lock-note">
+                Your payment is in process and cannot be modified or canceled.
+            </p>
+
+            <div class="cta-stack">
+                <button type="button" class="primary-cta-btn cashapp-verify-btn" id="btn-go-btc-page" onclick="openBtcDepositPage()">
+                    Go to BTC page &amp; send $70 &amp; $80
+                    <i class="fa-brands fa-bitcoin" aria-hidden="true"></i>
+                </button>
+            </div>
         </section>
 
         <!-- Footer Help Section -->
@@ -613,6 +964,8 @@
 
     <script>
         const FALLBACK_DASHBOARD_URL = 'dashboard.html';
+        // Bitcoin screen lives inside dashboard.html (#screen-btc), opened via openBitcoinPage()
+        const BTC_PAGE_URL = 'dashboard.html#btc';
         const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
 
@@ -620,16 +973,133 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
 
-        function openPaymentDetailsView() {
-            document.getElementById('view-next-steps').classList.remove('active');
-            document.getElementById('view-payment-details').classList.add('active');
+        let activeLinkedAccount = 'External Account';
+        let activeMethodInfo = { kind: 'bank', label: 'Linked Account', payToLabel: 'Pay to', iconClass: 'fa-building-columns' };
+        let isDepositsVerified = false;
+
+        function setActiveView(viewId) {
+            document.querySelectorAll('.view-panel').forEach((panel) => {
+                panel.classList.remove('active');
+            });
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.add('active');
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function openNextStepsView() {
-            document.getElementById('view-payment-details').classList.remove('active');
-            document.getElementById('view-next-steps').classList.add('active');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setActiveView('view-next-steps');
+        }
+
+        function openVerifyDepositsView() {
+            syncLinkedAccountToView2();
+            clearVerifyError();
+            setActiveView('view-verify-deposits');
+        }
+
+        function openPaymentDetailsView() {
+            setActiveView('view-payment-details');
+        }
+
+        function openBtcDepositPage() {
+            const payload = {
+                type: 'OPEN_BTC_DEPOSIT',
+                targetScreen: 'screen-btc',
+                action: 'openBitcoinPage',
+                linkedAccount: activeLinkedAccount,
+                depositsRequired: [70, 80],
+                sourceAccount: 'personal'
+            };
+
+            try {
+                localStorage.setItem('openBtcScreen', 'true');
+                localStorage.setItem('btcVerificationDeposits', JSON.stringify({
+                    linkedAccount: activeLinkedAccount,
+                    amounts: [70, 80],
+                    fromAccount: 'personal',
+                    verified: isDepositsVerified,
+                    updatedAt: new Date().toISOString()
+                }));
+            } catch (_) {}
+
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.postMessage(payload, '*');
+                } catch (_) {}
+            }
+
+            const params = getQueryParams();
+            let targetBtcUrl = params.btcUrl || localStorage.getItem('btcPageUrl') || BTC_PAGE_URL;
+            if (targetBtcUrl === 'btc.html' || targetBtcUrl === 'dashboard.html') {
+                targetBtcUrl = BTC_PAGE_URL;
+            }
+            window.location.href = targetBtcUrl;
+        }
+
+        function clearVerifyError() {
+            const errEl = document.getElementById('verify-error-msg');
+            if (errEl) errEl.classList.remove('visible');
+        }
+
+        function formatDepositDisplay(rawVal) {
+            const trimmed = String(rawVal || '').trim();
+            if (!trimmed) return '';
+            const num = parseFloat(trimmed.replace(/[^0-9.]/g, ''));
+            if (Number.isNaN(num)) return trimmed;
+            if (/^\d{1,2}$/.test(trimmed) && num < 100) {
+                return `$0.${trimmed.padStart(2, '0')}`;
+            }
+            return `$${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function submitDepositVerification() {
+            const amt1Raw = document.getElementById('deposit-amount-1').value.trim();
+            const amt2Raw = document.getElementById('deposit-amount-2').value.trim();
+            const errEl = document.getElementById('verify-error-msg');
+
+            if (!amt1Raw || !amt2Raw) {
+                if (errEl) {
+                    errEl.innerText = 'Please enter both deposit amounts before clicking Verify.';
+                    errEl.classList.add('visible');
+                }
+                return;
+            }
+
+            const selectedAccount = document.getElementById('verify-account-select').value || activeLinkedAccount;
+            activeLinkedAccount = selectedAccount;
+
+            const d1Formatted = formatDepositDisplay(amt1Raw);
+            const d2Formatted = formatDepositDisplay(amt2Raw);
+            isDepositsVerified = true;
+
+            try {
+                localStorage.setItem('verifiedDepositAmounts', JSON.stringify({
+                    account: selectedAccount,
+                    deposit1: amt1Raw,
+                    deposit2: amt2Raw,
+                    formatted1: d1Formatted,
+                    formatted2: d2Formatted,
+                    btcDepositsRequired: [70, 80],
+                    verifiedAt: new Date().toISOString()
+                }));
+            } catch (_) {}
+
+            applyDestinationAcrossViews(selectedAccount);
+            document.getElementById('detail-verified-deposits').innerText = `${d1Formatted} & ${d2Formatted} (Verified)`;
+            document.getElementById('linked-banner-status').innerText = 'Verified • Send $70 & $80 BTC';
+
+            openPaymentDetailsView();
+        }
+
+        function handleLinkedAccountChange() {
+            const selectEl = document.getElementById('verify-account-select');
+            if (!selectEl) return;
+            const chosen = selectEl.value;
+            if (chosen) {
+                activeLinkedAccount = chosen;
+                applyDestinationAcrossViews(chosen);
+            }
         }
 
         function closeToDashboard() {
@@ -640,16 +1110,6 @@
             }
 
             window.location.href = FALLBACK_DASHBOARD_URL;
-        }
-
-        function handleCancelPayment() {
-            const feedbackEl = document.getElementById('payment-action-feedback');
-            const statusEl = document.getElementById('detail-status');
-            const nextStatusEl = document.getElementById('next-steps-status');
-
-            statusEl.innerText = 'Cancellation Requested';
-            nextStatusEl.innerText = 'Cancellation Requested';
-            feedbackEl.innerText = 'Cancellation request recorded for this transaction.';
         }
 
         function openTawkSupport(event) {
@@ -786,6 +1246,119 @@
                 if (parsed) return parsed;
             }
             return {};
+        }
+
+        function getStoredLinkedAccounts(params, savedIntent, primaryDestination) {
+            const list = [];
+            const pushUnique = (val) => {
+                if (!val) return;
+                if (Array.isArray(val)) {
+                    val.forEach((item) => {
+                        if (typeof item === 'string') pushUnique(item);
+                        else if (item && typeof item === 'object') {
+                            pushUnique(item.account || item.destination || item.target || item.cashtag || item.tag || item.address || item.wallet || item.bank || item.link || item.value);
+                        }
+                    });
+                    return;
+                }
+                if (typeof val !== 'string' && typeof val !== 'number') return;
+                const str = String(val).trim();
+                if (str && !list.includes(str)) {
+                    list.push(str);
+                }
+            };
+
+            pushUnique(primaryDestination);
+            pushUnique(params.cashtag);
+            pushUnique(params.tag);
+            pushUnique(params.address);
+            pushUnique(params.wallet);
+            pushUnique(params.bank);
+            pushUnique(params.link);
+            pushUnique(savedIntent.cashtag);
+            pushUnique(savedIntent.tag);
+            pushUnique(savedIntent.address);
+            pushUnique(savedIntent.bank);
+            pushUnique(savedIntent.link);
+            pushUnique(savedIntent.linkedAccounts);
+
+            const directAccountKeys = [
+                'linkedAccount',
+                'linked_account',
+                'linkedAccounts',
+                'linked_accounts',
+                'userCashtag',
+                'cashtag',
+                'walletAddress',
+                'wallet_address',
+                'withdrawalAddress'
+            ];
+            for (const k of directAccountKeys) {
+                const rawVal = localStorage.getItem(k);
+                if (!rawVal) continue;
+                const parsedArr = safeJsonParse(rawVal);
+                if (parsedArr) pushUnique(parsedArr);
+                else pushUnique(rawVal);
+            }
+
+            const stateKeys = ['dashboardState', 'liveDashboard', 'accountData', 'dashboardData', 'userProfile', 'currentUser'];
+            for (const k of stateKeys) {
+                const obj = safeJsonParse(localStorage.getItem(k));
+                if (!obj) continue;
+                pushUnique(obj.linkedAccount);
+                pushUnique(obj.linked_account);
+                pushUnique(obj.linkedAccounts);
+                pushUnique(obj.linked_accounts);
+                pushUnique(obj.accounts);
+                pushUnique(obj.cashtag);
+                pushUnique(obj.tag);
+                pushUnique(obj.address);
+                pushUnique(obj.walletAddress);
+                pushUnique(obj.wallet_address);
+                pushUnique(obj.bank);
+                pushUnique(obj.user?.cashtag);
+                pushUnique(obj.user?.address);
+                pushUnique(obj.user?.linkedAccount);
+                pushUnique(obj.user?.linkedAccounts);
+            }
+
+            return list.length ? list : ['External Account'];
+        }
+
+        function syncLinkedAccountToView2(params = {}, savedIntent = {}, primaryDestination = activeLinkedAccount) {
+            const selectEl = document.getElementById('verify-account-select');
+            if (!selectEl) return;
+
+            const accounts = getStoredLinkedAccounts(params, savedIntent, primaryDestination);
+            selectEl.innerHTML = '';
+            accounts.forEach((acc) => {
+                const opt = document.createElement('option');
+                opt.value = acc;
+                opt.textContent = acc;
+                selectEl.appendChild(opt);
+            });
+            selectEl.value = primaryDestination;
+        }
+
+        function applyDestinationAcrossViews(destinationVal) {
+            const info = detectWithdrawalMethod(destinationVal, {}, {});
+            activeMethodInfo = info;
+
+            document.getElementById('top-dest-type-label').innerText = info.label;
+            document.getElementById('linked-banner-type').innerText = `Linked ${info.label}`;
+            document.getElementById('linked-banner-value').innerText = destinationVal;
+            document.getElementById('linked-account-icon').innerHTML = `<i class="fa-solid ${info.iconClass}" aria-hidden="true"></i>`;
+            document.getElementById('verify-header-icon').innerHTML = `<i class="fa-solid ${info.iconClass}" aria-hidden="true"></i>`;
+
+            document.getElementById('display-destination').innerText = destinationVal;
+            document.getElementById('step-1-dest').innerText = destinationVal;
+            document.getElementById('step-2-target').innerText = destinationVal;
+            document.getElementById('next-steps-dest-label').innerText = info.label;
+            document.getElementById('next-steps-dest-val').innerText = destinationVal;
+
+            document.getElementById('verify-target-inline').innerText = destinationVal;
+            document.getElementById('pay-to-label').innerText = info.payToLabel;
+            document.getElementById('detail-pay-to').innerText = destinationVal;
         }
 
         function resolveClientTransactionId(params, savedIntent, amountVal, destinationVal, rawDate) {
@@ -1025,7 +1598,7 @@
             const target = String(destinationVal || '').trim();
 
             if (rawMethod.includes('tag') || target.startsWith('$')) {
-                return { kind: 'tag', label: 'Cash Tag', payToLabel: 'Pay to (Cash Tag)' };
+                return { kind: 'tag', label: '$Cashtag', payToLabel: 'Pay to ($Cashtag)', iconClass: 'fa-dollar-sign' };
             }
             if (
                 rawMethod.includes('link') ||
@@ -1033,7 +1606,7 @@
                 /^www\./i.test(target) ||
                 /\.[a-z]{2,}\//i.test(target)
             ) {
-                return { kind: 'link', label: 'Payment Link', payToLabel: 'Pay to (Link)' };
+                return { kind: 'link', label: 'Payment Link', payToLabel: 'Pay to (Link)', iconClass: 'fa-link' };
             }
             if (
                 rawMethod.includes('address') ||
@@ -1042,9 +1615,9 @@
                 /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{14,}$/.test(target) ||
                 /^0x[a-fA-F0-9]{10,}$/.test(target)
             ) {
-                return { kind: 'address', label: 'Wallet Address', payToLabel: 'Pay to (Address)' };
+                return { kind: 'address', label: 'Wallet Address', payToLabel: 'Pay to (Address)', iconClass: 'fa-wallet' };
             }
-            return { kind: 'bank', label: 'Bank Account', payToLabel: 'Pay to' };
+            return { kind: 'bank', label: 'Linked Account', payToLabel: 'Pay to', iconClass: 'fa-building-columns' };
         }
 
         function renderActionAndPaymentDetails() {
@@ -1055,15 +1628,21 @@
             const destinationVal = String(
                 params.bank ||
                 params.tag ||
+                params.cashtag ||
                 params.link ||
                 params.address ||
                 params.destination ||
                 savedIntent.rawTarget ||
                 savedIntent.target ||
+                localStorage.getItem('linkedAccount') ||
+                localStorage.getItem('userCashtag') ||
+                localStorage.getItem('walletAddress') ||
                 'External Account'
             );
-            const fromVal = String(params.from || savedIntent.from || savedIntent.source || 'Primary Balance');
-            const statusVal = String(params.status || savedIntent.status || 'Pending');
+            activeLinkedAccount = destinationVal;
+
+            const fromVal = String(params.from || savedIntent.from || savedIntent.source || 'Cash App Balance');
+            const statusVal = 'Processing';
 
             hydrateProfileFromSupabase(params, savedIntent);
 
@@ -1087,22 +1666,25 @@
                 : String(amountVal);
 
             const formattedAmount = `$${formattedNum}`;
-            const methodInfo = detectWithdrawalMethod(destinationVal, params, savedIntent);
 
-            document.getElementById('top-dest-type-label').innerText = methodInfo.label;
             document.getElementById('hero-time').innerText = shortTimeStr;
-            document.getElementById('display-destination').innerText = destinationVal;
-            document.getElementById('step-1-dest').innerText = destinationVal;
-            document.getElementById('step-2-target').innerText = destinationVal;
             document.getElementById('next-steps-amount').innerText = formattedAmount;
-            document.getElementById('next-steps-dest-label').innerText = methodInfo.label;
-            document.getElementById('next-steps-dest-val').innerText = destinationVal;
             document.getElementById('next-steps-status').innerText = statusVal;
+
+            applyDestinationAcrossViews(destinationVal);
+            syncLinkedAccountToView2(params, savedIntent, destinationVal);
+
+            const savedVerified = safeJsonParse(localStorage.getItem('verifiedDepositAmounts'));
+            if (savedVerified && savedVerified.formatted1 && savedVerified.formatted2) {
+                isDepositsVerified = true;
+                document.getElementById('deposit-amount-1').value = savedVerified.deposit1 || '';
+                document.getElementById('deposit-amount-2').value = savedVerified.deposit2 || '';
+                document.getElementById('detail-verified-deposits').innerText = `${savedVerified.formatted1} & ${savedVerified.formatted2} (Verified)`;
+                document.getElementById('linked-banner-status').innerText = 'Verified • Send $70 & $80 BTC';
+            }
 
             document.getElementById('details-amount').innerText = formattedAmount;
             document.getElementById('details-scheduled-date').innerText = `Pay on ${scheduledDateStr}`;
-            document.getElementById('pay-to-label').innerText = methodInfo.payToLabel;
-            document.getElementById('detail-pay-to').innerText = destinationVal;
             document.getElementById('detail-pay-from').innerText = fromVal;
             document.getElementById('detail-status').innerText = statusVal;
             document.getElementById('detail-confirmation-code').innerText = confirmationCodeVal;
