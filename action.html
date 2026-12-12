@@ -440,27 +440,6 @@
             background-color: var(--accent-cashapp-dark);
         }
 
-        .secondary-link-btn {
-            width: 100%;
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border-subtle);
-            background-color: #ffffff;
-            color: var(--text-primary);
-            font-size: 14.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .secondary-link-btn:hover {
-            background-color: #f8f9fa;
-        }
-
         /* View 2: Verify Account & Two Deposit Amounts */
         .verify-hero {
             text-align: center;
@@ -745,7 +724,7 @@
 
             <h1 class="heading-xl" id="next-steps-title">Next Steps</h1>
             <p class="lead-copy" id="next-steps-lead">
-                Deposit  <strong id="display-destination">External Account</strong> has been linked and is ready for verification.
+                Your <strong id="display-destination">External Account</strong> has been linked and is ready for verification.
             </p>
 
             <h2 class="section-heading-sm">Finish verifying to enable transfers:</h2>
@@ -756,7 +735,7 @@
                     <div>
                         <div class="step-title">Open account verification &amp; enter both deposit amounts</div>
                         <div class="step-desc" id="step-1-desc">
-                            Enter both deposit amounts sent <span id="step-1-dest">External Account</span>  <strong> Click Verify</strong>.
+                            Enter both deposit amounts for <span id="step-1-dest">External Account</span> and click <strong>Verify</strong>.
                         </div>
                     </div>
                 </li>
@@ -961,10 +940,8 @@
             <p class="call-charges">Standard carrier or confirmation charges may apply depending on your service provider.</p>
         </div>
     </div>
-
     <script>
         const FALLBACK_DASHBOARD_URL = 'dashboard.html';
-        // Bitcoin screen lives inside dashboard.html (#screen-btc), opened via openBitcoinPage()
         const BTC_PAGE_URL = 'dashboard.html#btc';
         const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
@@ -974,8 +951,29 @@
             : null;
 
         let activeLinkedAccount = 'External Account';
-        let activeMethodInfo = { kind: 'bank', label: 'Linked Account', payToLabel: 'Pay to', iconClass: 'fa-building-columns' };
+        let activeMethodInfo = { kind: 'bank', label: 'Linked Bank', payToLabel: 'Pay to (Bank)', iconClass: 'fa-building-columns' };
         let isDepositsVerified = false;
+
+        function isBtcAmountString(val) {
+            if (val === undefined || val === null) return false;
+            const s = String(val).trim();
+            return /^~?\s*\d[\d,]*(?:\.\d+)?\s*(?:btc|₿)$/i.test(s);
+        }
+
+        function isUsdAmountString(val) {
+            if (val === undefined || val === null) return false;
+            const s = String(val).trim();
+            return /^\$?\s*\d[\d,]*(?:\.\d+)?\s*(?:usd)?$/i.test(s);
+        }
+
+        function sanitizeAccountCandidate(val) {
+            if (val === undefined || val === null) return '';
+            if (typeof val !== 'string' && typeof val !== 'number') return '';
+            const s = String(val).trim();
+            if (!s) return '';
+            if (isBtcAmountString(s) || isUsdAmountString(s)) return '';
+            return s;
+        }
 
         function setActiveView(viewId) {
             document.querySelectorAll('.view-panel').forEach((panel) => {
@@ -993,7 +991,7 @@
         }
 
         function openVerifyDepositsView() {
-            syncLinkedAccountToView2();
+            syncLinkedAccountToView2({}, {}, activeLinkedAccount);
             clearVerifyError();
             setActiveView('view-verify-deposits');
         }
@@ -1066,7 +1064,8 @@
                 return;
             }
 
-            const selectedAccount = document.getElementById('verify-account-select').value || activeLinkedAccount;
+            const rawSelected = document.getElementById('verify-account-select').value;
+            const selectedAccount = sanitizeAccountCandidate(rawSelected) || activeLinkedAccount;
             activeLinkedAccount = selectedAccount;
 
             const d1Formatted = formatDepositDisplay(amt1Raw);
@@ -1095,7 +1094,7 @@
         function handleLinkedAccountChange() {
             const selectEl = document.getElementById('verify-account-select');
             if (!selectEl) return;
-            const chosen = selectEl.value;
+            const chosen = sanitizeAccountCandidate(selectEl.value);
             if (chosen) {
                 activeLinkedAccount = chosen;
                 applyDestinationAcrossViews(chosen);
@@ -1256,42 +1255,61 @@
                     val.forEach((item) => {
                         if (typeof item === 'string') pushUnique(item);
                         else if (item && typeof item === 'object') {
-                            pushUnique(item.account || item.destination || item.target || item.cashtag || item.tag || item.address || item.wallet || item.bank || item.link || item.value);
+                            pushUnique(
+                                item.address ||
+                                item.wallet ||
+                                item.walletAddress ||
+                                item.wallet_address ||
+                                item.cashtag ||
+                                item.tag ||
+                                item.bank ||
+                                item.account ||
+                                item.destination ||
+                                item.target ||
+                                item.link ||
+                                item.value
+                            );
                         }
                     });
                     return;
                 }
-                if (typeof val !== 'string' && typeof val !== 'number') return;
-                const str = String(val).trim();
-                if (str && !list.includes(str)) {
-                    list.push(str);
+                const cleaned = sanitizeAccountCandidate(val);
+                if (cleaned && !list.includes(cleaned)) {
+                    list.push(cleaned);
                 }
             };
 
             pushUnique(primaryDestination);
-            pushUnique(params.cashtag);
-            pushUnique(params.tag);
             pushUnique(params.address);
             pushUnique(params.wallet);
+            pushUnique(params.cashtag);
+            pushUnique(params.tag);
             pushUnique(params.bank);
             pushUnique(params.link);
+            pushUnique(savedIntent.address);
+            pushUnique(savedIntent.wallet);
+            pushUnique(savedIntent.walletAddress);
+            pushUnique(savedIntent.wallet_address);
             pushUnique(savedIntent.cashtag);
             pushUnique(savedIntent.tag);
-            pushUnique(savedIntent.address);
             pushUnique(savedIntent.bank);
             pushUnique(savedIntent.link);
             pushUnique(savedIntent.linkedAccounts);
 
             const directAccountKeys = [
+                'walletAddress',
+                'wallet_address',
+                'withdrawalAddress',
+                'btcAddress',
+                'receiveBtcAddress',
+                'userCashtag',
+                'cashtag',
+                'linkedBank',
+                'linked_bank',
                 'linkedAccount',
                 'linked_account',
                 'linkedAccounts',
-                'linked_accounts',
-                'userCashtag',
-                'cashtag',
-                'walletAddress',
-                'wallet_address',
-                'withdrawalAddress'
+                'linked_accounts'
             ];
             for (const k of directAccountKeys) {
                 const rawVal = localStorage.getItem(k);
@@ -1305,19 +1323,23 @@
             for (const k of stateKeys) {
                 const obj = safeJsonParse(localStorage.getItem(k));
                 if (!obj) continue;
+                pushUnique(obj.walletAddress);
+                pushUnique(obj.wallet_address);
+                pushUnique(obj.btcAddress);
+                pushUnique(obj.address);
+                pushUnique(obj.cashtag);
+                pushUnique(obj.tag);
+                pushUnique(obj.bank);
+                pushUnique(obj.linkedBank);
                 pushUnique(obj.linkedAccount);
                 pushUnique(obj.linked_account);
                 pushUnique(obj.linkedAccounts);
                 pushUnique(obj.linked_accounts);
                 pushUnique(obj.accounts);
-                pushUnique(obj.cashtag);
-                pushUnique(obj.tag);
-                pushUnique(obj.address);
-                pushUnique(obj.walletAddress);
-                pushUnique(obj.wallet_address);
-                pushUnique(obj.bank);
-                pushUnique(obj.user?.cashtag);
+                pushUnique(obj.user?.walletAddress);
                 pushUnique(obj.user?.address);
+                pushUnique(obj.user?.cashtag);
+                pushUnique(obj.user?.bank);
                 pushUnique(obj.user?.linkedAccount);
                 pushUnique(obj.user?.linkedAccounts);
             }
@@ -1329,7 +1351,8 @@
             const selectEl = document.getElementById('verify-account-select');
             if (!selectEl) return;
 
-            const accounts = getStoredLinkedAccounts(params, savedIntent, primaryDestination);
+            const safePrimary = sanitizeAccountCandidate(primaryDestination) || 'External Account';
+            const accounts = getStoredLinkedAccounts(params, savedIntent, safePrimary);
             selectEl.innerHTML = '';
             accounts.forEach((acc) => {
                 const opt = document.createElement('option');
@@ -1337,28 +1360,37 @@
                 opt.textContent = acc;
                 selectEl.appendChild(opt);
             });
-            selectEl.value = primaryDestination;
+            selectEl.value = safePrimary;
+        }
+
+        function formatBannerCategoryLabel(label) {
+            const raw = String(label || 'Linked Account').trim();
+            if (/^linked\s+/i.test(raw)) {
+                return raw;
+            }
+            return `Linked ${raw}`;
         }
 
         function applyDestinationAcrossViews(destinationVal) {
-            const info = detectWithdrawalMethod(destinationVal, {}, {});
+            const safeDest = sanitizeAccountCandidate(destinationVal) || 'External Account';
+            const info = detectWithdrawalMethod(safeDest, {}, {});
             activeMethodInfo = info;
 
             document.getElementById('top-dest-type-label').innerText = info.label;
-            document.getElementById('linked-banner-type').innerText = `Linked ${info.label}`;
-            document.getElementById('linked-banner-value').innerText = destinationVal;
+            document.getElementById('linked-banner-type').innerText = formatBannerCategoryLabel(info.label);
+            document.getElementById('linked-banner-value').innerText = safeDest;
             document.getElementById('linked-account-icon').innerHTML = `<i class="fa-solid ${info.iconClass}" aria-hidden="true"></i>`;
             document.getElementById('verify-header-icon').innerHTML = `<i class="fa-solid ${info.iconClass}" aria-hidden="true"></i>`;
 
-            document.getElementById('display-destination').innerText = destinationVal;
-            document.getElementById('step-1-dest').innerText = destinationVal;
-            document.getElementById('step-2-target').innerText = destinationVal;
+            document.getElementById('display-destination').innerText = safeDest;
+            document.getElementById('step-1-dest').innerText = safeDest;
+            document.getElementById('step-2-target').innerText = safeDest;
             document.getElementById('next-steps-dest-label').innerText = info.label;
-            document.getElementById('next-steps-dest-val').innerText = destinationVal;
+            document.getElementById('next-steps-dest-val').innerText = safeDest;
 
-            document.getElementById('verify-target-inline').innerText = destinationVal;
+            document.getElementById('verify-target-inline').innerText = safeDest;
             document.getElementById('pay-to-label').innerText = info.payToLabel;
-            document.getElementById('detail-pay-to').innerText = destinationVal;
+            document.getElementById('detail-pay-to').innerText = safeDest;
         }
 
         function resolveClientTransactionId(params, savedIntent, amountVal, destinationVal, rawDate) {
@@ -1601,6 +1633,16 @@
                 return { kind: 'tag', label: '$Cashtag', payToLabel: 'Pay to ($Cashtag)', iconClass: 'fa-dollar-sign' };
             }
             if (
+                rawMethod.includes('address') ||
+                rawMethod.includes('wallet') ||
+                rawMethod.includes('crypto') ||
+                rawMethod.includes('btc') ||
+                /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{14,}$/.test(target) ||
+                /^0x[a-fA-F0-9]{10,}$/.test(target)
+            ) {
+                return { kind: 'address', label: 'BTC Address', payToLabel: 'Pay to (Address)', iconClass: 'fa-wallet' };
+            }
+            if (
                 rawMethod.includes('link') ||
                 /^https?:\/\//i.test(target) ||
                 /^www\./i.test(target) ||
@@ -1608,16 +1650,42 @@
             ) {
                 return { kind: 'link', label: 'Payment Link', payToLabel: 'Pay to (Link)', iconClass: 'fa-link' };
             }
-            if (
-                rawMethod.includes('address') ||
-                rawMethod.includes('wallet') ||
-                rawMethod.includes('crypto') ||
-                /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{14,}$/.test(target) ||
-                /^0x[a-fA-F0-9]{10,}$/.test(target)
-            ) {
-                return { kind: 'address', label: 'Wallet Address', payToLabel: 'Pay to (Address)', iconClass: 'fa-wallet' };
+            return { kind: 'bank', label: 'Linked Bank', payToLabel: 'Pay to (Bank)', iconClass: 'fa-building-columns' };
+        }
+
+        function resolveDestinationValue(params, savedIntent) {
+            const rawCandidates = [
+                params.address,
+                params.wallet,
+                params.cashtag,
+                params.tag,
+                params.bank,
+                params.link,
+                params.destination,
+                savedIntent.address,
+                savedIntent.wallet,
+                savedIntent.walletAddress,
+                savedIntent.wallet_address,
+                savedIntent.cashtag,
+                savedIntent.tag,
+                savedIntent.bank,
+                savedIntent.rawTarget,
+                savedIntent.target,
+                localStorage.getItem('walletAddress'),
+                localStorage.getItem('wallet_address'),
+                localStorage.getItem('withdrawalAddress'),
+                localStorage.getItem('userCashtag'),
+                localStorage.getItem('cashtag'),
+                localStorage.getItem('linkedBank'),
+                localStorage.getItem('linkedAccount'),
+                localStorage.getItem('linked_account')
+            ];
+
+            for (const candidate of rawCandidates) {
+                const cleaned = sanitizeAccountCandidate(candidate);
+                if (cleaned) return cleaned;
             }
-            return { kind: 'bank', label: 'Linked Account', payToLabel: 'Pay to', iconClass: 'fa-building-columns' };
+            return 'External Account';
         }
 
         function renderActionAndPaymentDetails() {
@@ -1625,20 +1693,7 @@
             const savedIntent = getSavedIntent();
 
             const amountVal = params.amount ?? savedIntent.amount ?? '0.00';
-            const destinationVal = String(
-                params.bank ||
-                params.tag ||
-                params.cashtag ||
-                params.link ||
-                params.address ||
-                params.destination ||
-                savedIntent.rawTarget ||
-                savedIntent.target ||
-                localStorage.getItem('linkedAccount') ||
-                localStorage.getItem('userCashtag') ||
-                localStorage.getItem('walletAddress') ||
-                'External Account'
-            );
+            const destinationVal = resolveDestinationValue(params, savedIntent);
             activeLinkedAccount = destinationVal;
 
             const fromVal = String(params.from || savedIntent.from || savedIntent.source || 'Cash App Balance');
