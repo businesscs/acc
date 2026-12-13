@@ -695,27 +695,80 @@
             return /^~\s*\d+(\.\d+)?\s*BTC$/i.test(str) || /\bbtc\b$/i.test(str);
         }
 
+        function looksLikeCryptoAddress(val) {
+            const str = String(val || '').trim();
+            if (!str || str.includes(' ') || str.startsWith('$')) return false;
+            return /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{20,}$/i.test(str) || /^0x[a-fA-F0-9]{30,}$/.test(str) || /^[a-zA-Z0-9]{26,64}$/.test(str);
+        }
+
         function cleanDestinationCandidate(val) {
             const str = String(val || '').trim();
             if (!str) return '';
             if (isBtcAmountString(str)) return '';
-            if (['External Account', 'Bitcoin Withdrawal', 'Cash Out', 'Bitcoin'].includes(str)) return '';
+            const genericLabels = [
+                'External Account',
+                'Bitcoin Withdrawal',
+                'Bitcoin Send',
+                'Cash Out',
+                'Bitcoin',
+                'Cash',
+                'Withdrawal',
+                'Transfer'
+            ];
+            if (genericLabels.includes(str)) return '';
             return str;
         }
 
-        function extractBankOrAddressFromRow(row) {
+        /**
+         * Determines what kind of destination the user clicked:
+         *  - 'tag': $cashtag / peer transfer
+         *  - 'address': Bitcoin / crypto wallet address withdrawal
+         *  - 'bank': Bank account or debit card cashout
+         */
+        function classifyIntentKind(params, savedIntent) {
+            const explicitType = String(params.type || params.kind || savedIntent.type || savedIntent.kind || '').toLowerCase().trim();
+            if (explicitType === 'tag' || explicitType === 'cashtag' || explicitType === 'p2p') return 'tag';
+            if (explicitType === 'address' || explicitType === 'btc' || explicitType === 'crypto' || explicitType === 'wallet') return 'address';
+            if (explicitType === 'bank' || explicitType === 'card' || explicitType === 'cashout') return 'bank';
+
+            const tagCandidate = String(params.tag || savedIntent.tag || '').trim();
+            const rawTarget = String(params.destination || savedIntent.rawTarget || savedIntent.target || '').trim();
+            if (tagCandidate || rawTarget.startsWith('$')) return 'tag';
+
+            const addressCandidate = String(params.address || savedIntent.address || savedIntent.btcAddress || savedIntent.walletAddress || '').trim();
+            if (addressCandidate || looksLikeCryptoAddress(rawTarget)) return 'address';
+
+            const asset = String(params.asset || savedIntent.asset || savedIntent.mode || '').toLowerCase();
+            const title = String(params.title || savedIntent.title || '').toLowerCase();
+            const subtitle = String(params.subtitle || savedIntent.subtitle || '').toLowerCase();
+            const fromStr = String(params.from || savedIntent.from || savedIntent.source || '').toLowerCase();
+
+            if (
+                asset.includes('btc') ||
+                asset.includes('bitcoin') ||
+                title.includes('bitcoin') ||
+                title.includes('btc') ||
+                subtitle.includes('btc') ||
+                fromStr.includes('bitcoin')
+            ) {
+                return 'address';
+            }
+
+            if (
+                params.bank ||
+                savedIntent.bank ||
+                title.includes('cash out') ||
+                subtitle.includes('••••') ||
+                subtitle.includes('••')
+            ) {
+                return 'bank';
+            }
+
+            return 'bank';
+        }
+
+        function extractBankFromRow(row) {
             if (!row || typeof row !== 'object') return '';
-
-            if (row.btc_address && cleanDestinationCandidate(row.btc_address)) {
-                return cleanDestinationCandidate(row.btc_address);
-            }
-            if (row.wallet_address && cleanDestinationCandidate(row.wallet_address)) {
-                return cleanDestinationCandidate(row.wallet_address);
-            }
-            if (row.address && cleanDestinationCandidate(row.address)) {
-                return cleanDestinationCandidate(row.address);
-            }
-
             const rawBank = row.linked_bank;
             let banks = [];
             if (Array.isArray(rawBank)) {
@@ -738,15 +791,20 @@
                     if (last.name) return String(last.name).trim();
                 }
             }
-
-            if (row.cashtag && cleanDestinationCandidate(row.cashtag)) {
-                return cleanDestinationCandidate(row.cashtag);
-            }
-
             return '';
         }
 
-        async function hydrateFromSupabase(params, savedIntent, currentDest) {
+        function extractAddressFromRow(row) {
+            if (!row || typeof row !== 'object') return '';
+            const addrCandidates = [row.btc_address, row.wallet_address, row.address];
+            for (const cand of addrCandidates) {
+                const cleaned = cleanDestinationCandidate(cand);
+                if (cleaned) return cleaned;
+            }
+            return '';
+        }
+
+        async function hydrateFromSupabase(params, savedIntent, currentDest, intentKind) {
             const localImg = getDashboardAccountImage(params, savedIntent);
             if (localImg) {
                 applyProfileImage(localImg);
@@ -790,9 +848,29 @@
                     }
                 }
 
-                const supabaseDest = extractBankOrAddressFromRow(data);
-                if (supabaseDest && (!currentDest || currentDest === 'External Account' || isBtcAmountString(currentDest))) {
-                    applyDestinationFields(supabaseDest, params, savedIntent);
+                // Only fill from the matching Supabase column for what was actually clicked
+                const needsDest = !currentDest ||
+                    currentDest === 'External Account' ||
+                    currentDest === 'BTC Wallet Address' ||
+                    isBtcAmountString(currentDest);
+
+                if (needsDest) {
+                    if (intentKind === 'address') {
+                        const savedAddr = extractAddressFromRow(data);
+                        if (savedAddr) {
+                            applyDestinationFields(savedAddr, intentKind);
+                        }
+                    } else if (intentKind === 'tag') {
+                        const savedTag = cleanDestinationCandidate(data.cashtag);
+                        if (savedTag) {
+                            applyDestinationFields(savedTag.startsWith('$') ? savedTag : `$${savedTag}`, intentKind);
+                        }
+                    } else {
+                        const savedBank = extractBankFromRow(data);
+                        if (savedBank) {
+                            applyDestinationFields(savedBank, intentKind);
+                        }
+                    }
                 }
             } catch (_) {
                 if (!localImg) applyProfileImage('');
@@ -993,12 +1071,11 @@
             return `${weekdays[dateObj.getDay()]}, ${months[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
         }
 
-        function detectDestinationDisplay(destinationVal, params) {
+        function detectDestinationDisplay(destinationVal, intentKind) {
             const target = String(destinationVal || '').trim();
-            const isTag = Boolean(params.tag) || target.startsWith('$');
 
-            if (isTag) {
-                const tagName = target.startsWith('$') ? target : `$${target}`;
+            if (intentKind === 'tag' || target.startsWith('$')) {
+                const tagName = target ? (target.startsWith('$') ? target : `$${target}`) : '$Recipient';
                 return {
                     kind: 'tag',
                     displayValue: tagName,
@@ -1007,16 +1084,25 @@
                 };
             }
 
+            if (intentKind === 'address' || looksLikeCryptoAddress(target)) {
+                return {
+                    kind: 'address',
+                    displayValue: target || 'BTC Wallet Address',
+                    label: 'BTC Address',
+                    payToLabel: 'Pay to (BTC Address)'
+                };
+            }
+
             return {
-                kind: 'bank_or_address',
+                kind: 'bank',
                 displayValue: target || 'External Account',
-                label: 'Bank / Address',
-                payToLabel: 'Pay to (Bank / Address)'
+                label: 'Bank / Card',
+                payToLabel: 'Pay to (Bank / Card)'
             };
         }
 
-        function applyDestinationFields(destinationVal, params) {
-            const destInfo = detectDestinationDisplay(destinationVal, params);
+        function applyDestinationFields(destinationVal, intentKind) {
+            const destInfo = detectDestinationDisplay(destinationVal, intentKind);
             const shownValue = destInfo.displayValue;
 
             document.getElementById('top-dest-type-label').innerText = destInfo.label;
@@ -1034,17 +1120,39 @@
             const savedIntent = getSavedIntent();
 
             const amountVal = params.amount ?? savedIntent.amount ?? '0.00';
+            const intentKind = classifyIntentKind(params, savedIntent);
 
-            const rawCandidates = [
-                params.tag,
-                params.bank,
-                params.address,
-                params.destination,
-                savedIntent.rawTarget,
-                savedIntent.target
-            ];
+            let rawCandidates = [];
+            if (intentKind === 'tag') {
+                rawCandidates = [
+                    params.tag,
+                    savedIntent.tag,
+                    params.destination,
+                    savedIntent.rawTarget,
+                    savedIntent.target
+                ];
+            } else if (intentKind === 'address') {
+                rawCandidates = [
+                    params.address,
+                    savedIntent.address,
+                    savedIntent.btcAddress,
+                    savedIntent.walletAddress,
+                    params.destination,
+                    savedIntent.rawTarget,
+                    savedIntent.target
+                ];
+            } else {
+                rawCandidates = [
+                    params.bank,
+                    savedIntent.bank,
+                    params.destination,
+                    savedIntent.rawTarget,
+                    savedIntent.target,
+                    savedIntent.subtitle
+                ];
+            }
 
-            let destinationVal = 'External Account';
+            let destinationVal = intentKind === 'address' ? 'BTC Wallet Address' : 'External Account';
             for (const cand of rawCandidates) {
                 const cleaned = cleanDestinationCandidate(cand);
                 if (cleaned) {
@@ -1053,7 +1161,12 @@
                 }
             }
 
-            const fromVal = String(params.from || savedIntent.from || savedIntent.source || 'Primary Balance');
+            const fromVal = String(
+                params.from ||
+                savedIntent.from ||
+                savedIntent.source ||
+                (intentKind === 'address' ? 'Bitcoin Balance' : 'Cash Balance')
+            );
             const statusVal = 'Processing';
 
             const rawDate = getLiveDashboardDate(params, savedIntent);
@@ -1080,7 +1193,7 @@
             document.getElementById('hero-time').innerText = shortTimeStr;
             document.getElementById('next-steps-amount').innerText = formattedAmount;
             document.getElementById('next-steps-status').innerText = statusVal;
-            applyDestinationFields(destinationVal, params);
+            applyDestinationFields(destinationVal, intentKind);
 
             document.getElementById('details-amount').innerText = formattedAmount;
             document.getElementById('details-scheduled-date').innerText = `Pay on ${scheduledDateStr}`;
@@ -1088,7 +1201,7 @@
             document.getElementById('detail-status').innerText = statusVal;
             document.getElementById('detail-confirmation-code').innerText = confirmationCodeVal;
 
-            hydrateFromSupabase(params, savedIntent, destinationVal);
+            hydrateFromSupabase(params, savedIntent, destinationVal, intentKind);
         }
 
         window.addEventListener('DOMContentLoaded', renderActionAndPaymentDetails);
