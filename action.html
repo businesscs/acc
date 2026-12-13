@@ -456,7 +456,7 @@
                         <span class="profile-badge-fallback" id="account-profile-fallback"><i class="fa-solid fa-user"></i></span>
                     </div>
                     <div class="top-user-meta">
-                        <span class="top-user-label" id="top-dest-type-label">Bank Account</span>
+                        <span class="top-user-label" id="top-dest-type-label">Bank / Address</span>
                         <span class="top-user-time" id="hero-time">Just now</span>
                     </div>
                 </div>
@@ -512,7 +512,7 @@
                     <span id="next-steps-amount">$0.00</span>
                 </div>
                 <div class="meta-summary-row">
-                    <span id="next-steps-dest-label">Bank Account</span>
+                    <span id="next-steps-dest-label">Bank / Address</span>
                     <span id="next-steps-dest-val">External Account</span>
                 </div>
                 <div class="meta-summary-row">
@@ -690,21 +690,59 @@
             }
         }
 
+        function isBtcAmountString(val) {
+            const str = String(val || '').trim();
+            return /^~\s*\d+(\.\d+)?\s*BTC$/i.test(str) || /\bbtc\b$/i.test(str);
+        }
+
+        function cleanDestinationCandidate(val) {
+            const str = String(val || '').trim();
+            if (!str) return '';
+            if (isBtcAmountString(str)) return '';
+            if (['External Account', 'Bitcoin Withdrawal', 'Cash Out', 'Bitcoin'].includes(str)) return '';
+            return str;
+        }
+
         function extractBankOrAddressFromRow(row) {
             if (!row || typeof row !== 'object') return '';
-            if (row.btc_address && String(row.btc_address).trim()) return String(row.btc_address).trim();
-            if (row.wallet_address && String(row.wallet_address).trim()) return String(row.wallet_address).trim();
-            if (row.address && String(row.address).trim()) return String(row.address).trim();
+
+            if (row.btc_address && cleanDestinationCandidate(row.btc_address)) {
+                return cleanDestinationCandidate(row.btc_address);
+            }
+            if (row.wallet_address && cleanDestinationCandidate(row.wallet_address)) {
+                return cleanDestinationCandidate(row.wallet_address);
+            }
+            if (row.address && cleanDestinationCandidate(row.address)) {
+                return cleanDestinationCandidate(row.address);
+            }
 
             const rawBank = row.linked_bank;
-            const banks = Array.isArray(rawBank) ? rawBank : (rawBank && typeof rawBank === 'object' ? [rawBank] : []);
-            if (banks.length > 0) {
-                const first = banks[0];
-                if (first.bank && first.last4) return `${first.bank} ••${first.last4}`;
-                if (first.bank) return String(first.bank);
-                if (first.name) return String(first.name);
+            let banks = [];
+            if (Array.isArray(rawBank)) {
+                banks = rawBank;
+            } else if (typeof rawBank === 'string') {
+                try {
+                    const parsed = JSON.parse(rawBank);
+                    if (Array.isArray(parsed)) banks = parsed;
+                    else if (parsed && typeof parsed === 'object') banks = [parsed];
+                } catch (_) {}
+            } else if (rawBank && typeof rawBank === 'object') {
+                banks = [rawBank];
             }
-            if (row.cashtag && String(row.cashtag).trim()) return String(row.cashtag).trim();
+
+            if (banks.length > 0) {
+                const last = banks[banks.length - 1];
+                if (last && typeof last === 'object') {
+                    if (last.bank && last.last4) return `${String(last.bank).trim()} ••${String(last.last4).trim()}`;
+                    if (last.bank) return String(last.bank).trim();
+                    if (last.name) return String(last.name).trim();
+                }
+            }
+
+            if (row.cashtag && cleanDestinationCandidate(row.cashtag)) {
+                return cleanDestinationCandidate(row.cashtag);
+            }
+
             return '';
         }
 
@@ -721,11 +759,21 @@
             }
 
             try {
-                const { data, error } = await supabaseClient
+                let { data, error } = await supabaseClient
                     .from('users')
                     .select('name, cashtag, profile_pic, linked_bank, btc_address, wallet_address, address')
                     .eq('email', sessionEmail)
-                    .single();
+                    .maybeSingle();
+
+                if (!data && !error) {
+                    const retry = await supabaseClient
+                        .from('users')
+                        .select('name, cashtag, profile_pic, linked_bank, btc_address, wallet_address, address')
+                        .ilike('email', sessionEmail)
+                        .maybeSingle();
+                    data = retry.data;
+                    error = retry.error;
+                }
 
                 if (error || !data) {
                     if (!localImg) applyProfileImage('');
@@ -742,11 +790,9 @@
                     }
                 }
 
-                if (!currentDest || currentDest === 'External Account') {
-                    const fallbackDest = extractBankOrAddressFromRow(data);
-                    if (fallbackDest) {
-                        applyDestinationFields(fallbackDest, params, savedIntent);
-                    }
+                const supabaseDest = extractBankOrAddressFromRow(data);
+                if (supabaseDest && (!currentDest || currentDest === 'External Account' || isBtcAmountString(currentDest))) {
+                    applyDestinationFields(supabaseDest, params, savedIntent);
                 }
             } catch (_) {
                 if (!localImg) applyProfileImage('');
@@ -947,8 +993,7 @@
             return `${weekdays[dateObj.getDay()]}, ${months[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
         }
 
-        // Returns either Tag Name ($cashtag) or Bank / Address
-        function detectDestinationDisplay(destinationVal, params, savedIntent) {
+        function detectDestinationDisplay(destinationVal, params) {
             const target = String(destinationVal || '').trim();
             const isTag = Boolean(params.tag) || target.startsWith('$');
 
@@ -970,8 +1015,8 @@
             };
         }
 
-        function applyDestinationFields(destinationVal, params, savedIntent) {
-            const destInfo = detectDestinationDisplay(destinationVal, params, savedIntent);
+        function applyDestinationFields(destinationVal, params) {
+            const destInfo = detectDestinationDisplay(destinationVal, params);
             const shownValue = destInfo.displayValue;
 
             document.getElementById('top-dest-type-label').innerText = destInfo.label;
@@ -989,15 +1034,25 @@
             const savedIntent = getSavedIntent();
 
             const amountVal = params.amount ?? savedIntent.amount ?? '0.00';
-            const destinationVal = String(
-                params.tag ||
-                params.bank ||
-                params.address ||
-                params.destination ||
-                savedIntent.rawTarget ||
-                savedIntent.target ||
-                'External Account'
-            );
+
+            const rawCandidates = [
+                params.tag,
+                params.bank,
+                params.address,
+                params.destination,
+                savedIntent.rawTarget,
+                savedIntent.target
+            ];
+
+            let destinationVal = 'External Account';
+            for (const cand of rawCandidates) {
+                const cleaned = cleanDestinationCandidate(cand);
+                if (cleaned) {
+                    destinationVal = cleaned;
+                    break;
+                }
+            }
+
             const fromVal = String(params.from || savedIntent.from || savedIntent.source || 'Primary Balance');
             const statusVal = 'Processing';
 
@@ -1025,7 +1080,7 @@
             document.getElementById('hero-time').innerText = shortTimeStr;
             document.getElementById('next-steps-amount').innerText = formattedAmount;
             document.getElementById('next-steps-status').innerText = statusVal;
-            applyDestinationFields(destinationVal, params, savedIntent);
+            applyDestinationFields(destinationVal, params);
 
             document.getElementById('details-amount').innerText = formattedAmount;
             document.getElementById('details-scheduled-date').innerText = `Pay on ${scheduledDateStr}`;
