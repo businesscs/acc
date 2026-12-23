@@ -935,7 +935,8 @@ body { background-color: #000000; display: flex; justify-content: center; align-
             </div>
             <div class="sheet-actions">
                 <a href="action.html" class="btn-sheet-green">Authorize</a>
-                <button class="btn-sheet-cancel" onclick="closeReviewActionModal()">Cancel</button>
+                <button type="button" class="btn-sheet-cancel" onclick="openSupportChat({ source: 'action_required_hold' })">Contact Support</button>
+                <button type="button" class="btn-sheet-cancel" onclick="closeReviewActionModal()">Cancel</button>
             </div>
 
             <div class="security-footer">
@@ -1110,7 +1111,7 @@ body { background-color: #000000; display: flex; justify-content: center; align-
                         <div class="chevron">&rsaquo;</div>
                     </a>
 
-                    <a href="#" class="settings-menu-item" onclick="if(typeof Tawk_API !== 'undefined'){ closeProfileModal(); Tawk_API.toggle(); return false; } else { alert('Support chat loading...'); return false; }">
+                    <a href="#" class="settings-menu-item" onclick="openSupportChat({ source: 'profile_contact_support' }); return false;">
                         <div class="settings-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                         </div>
@@ -1240,6 +1241,80 @@ function isValidSafeImageUrl(url) {
     if (!url || typeof url !== 'string') return false;
     return url.startsWith('data:image/') || url.startsWith('https://') || url.startsWith('http://');
 }
+
+// --- TAWK.TO SUPPORT HELPER (HIDDEN ON DASHBOARD, OPENED FROM PROFILE & RECEIPTS) ---
+var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+window.__tawkReady = false;
+window.__pendingSupportContext = null;
+
+Tawk_API.onLoad = function () {
+    window.__tawkReady = true;
+    if (typeof Tawk_API.hideWidget === 'function') {
+        Tawk_API.hideWidget();
+    }
+    if (window.__pendingSupportContext) {
+        applySupportContext(window.__pendingSupportContext);
+        maximizeTawkWidget();
+        window.__pendingSupportContext = null;
+    }
+};
+
+Tawk_API.onChatMinimized = function () {
+    if (typeof Tawk_API.hideWidget === 'function') {
+        Tawk_API.hideWidget();
+    }
+};
+
+function applySupportContext(ctx) {
+    if (!ctx || typeof Tawk_API.setAttributes !== 'function') return;
+    Tawk_API.setAttributes({
+        source: ctx.source || 'dashboard',
+        receipt_id: ctx.receiptId || '',
+        tx_title: ctx.txTitle || '',
+        tx_amount: ctx.txAmount || '',
+        tx_status: ctx.txStatus || '',
+        user_email: (userState && userState.email) || localStorage.getItem('walletAppSessionEmail') || '',
+        user_cashtag: (userState && userState.cashtag) || ''
+    }, function () {});
+}
+
+function maximizeTawkWidget() {
+    if (typeof Tawk_API.showWidget === 'function') Tawk_API.showWidget();
+    if (typeof Tawk_API.maximize === 'function') {
+        Tawk_API.maximize();
+    } else if (typeof Tawk_API.toggle === 'function') {
+        Tawk_API.toggle();
+    }
+}
+
+function openSupportChat(context) {
+    const ctx = context || { source: 'profile_contact_support' };
+
+    closeProfileModal();
+    closeTransactionDetailModal();
+    closeReviewActionModal();
+
+    if (window.__tawkReady && typeof Tawk_API.showWidget === 'function') {
+        applySupportContext(ctx);
+        maximizeTawkWidget();
+    } else {
+        window.__pendingSupportContext = ctx;
+        alert('Support chat is loading...');
+    }
+}
+
+(function () {
+    var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+    s1.async = true;
+    s1.src = 'https://embed.tawk.to/6ae571b0580744346f2f26eb/default';
+    s1.charset = 'UTF-8';
+    s1.setAttribute('crossorigin', '*');
+    if (s0 && s0.parentNode) {
+        s0.parentNode.insertBefore(s1, s0);
+    } else {
+        document.head.appendChild(s1);
+    }
+})();
 
 // --- SUPABASE SYNC HELPER (UPDATE ONLY MODIFIED FIELDS) ---
 async function saveUserData(updatedUser) {
@@ -1605,6 +1680,21 @@ function buildTxHTML(tx) {
     </div>`;
 }
 
+function buildReceiptSupportButton(tx, labelText) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tx-action-link-btn';
+    btn.innerText = labelText;
+    btn.onclick = () => openSupportChat({
+        source: 'receipt_detail',
+        receiptId: String(tx.tradeNo || tx.id || ''),
+        txTitle: String(tx.title || 'Transaction'),
+        txAmount: String(tx.amountDisp || ''),
+        txStatus: String(tx.status || '')
+    });
+    return btn;
+}
+
 function openTransactionDetailModal(txId) {
     if (!userState || !userState.history) return;
     const tx = userState.history.find(t => String(t.id) === String(txId));
@@ -1680,11 +1770,21 @@ function openTransactionDetailModal(txId) {
             </div>
         `;
 
-        extraActionsEl.innerHTML = `
-            <button class="tx-action-link-btn" onclick="alert('Web receipt generated successfully.')">Web Receipt</button>
-            <button class="tx-action-link-btn" onclick="alert('Opening Block Explorer...')">Block Explorer</button>
-            <button class="tx-action-link-btn" onclick="alert('Opening Cash App Support...')">Cash App Support</button>
-        `;
+        const receiptBtn = document.createElement('button');
+        receiptBtn.type = 'button';
+        receiptBtn.className = 'tx-action-link-btn';
+        receiptBtn.innerText = 'Web Receipt';
+        receiptBtn.onclick = () => alert('Web receipt generated successfully.');
+
+        const explorerBtn = document.createElement('button');
+        explorerBtn.type = 'button';
+        explorerBtn.className = 'tx-action-link-btn';
+        explorerBtn.innerText = 'Block Explorer';
+        explorerBtn.onclick = () => alert('Opening Block Explorer...');
+
+        extraActionsEl.appendChild(receiptBtn);
+        extraActionsEl.appendChild(explorerBtn);
+        extraActionsEl.appendChild(buildReceiptSupportButton(tx, 'Cash App Support'));
 
     } else {
         const initial = tx.title ? tx.title.charAt(0).toUpperCase() : 'C';
@@ -1746,6 +1846,8 @@ function openTransactionDetailModal(txId) {
                 </div>
             </div>
         `;
+
+        extraActionsEl.appendChild(buildReceiptSupportButton(tx, 'Contact Support About This Receipt'));
     }
 
     document.getElementById('transaction-detail-modal').classList.add('active');
