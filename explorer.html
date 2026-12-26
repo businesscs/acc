@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explorer — mempool.space</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-page: #0a0b10;
+      --bg-header: #131622;
+      --bg-card: #161a26;
+      --bg-row: #0d1018;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f5fa;
+      --text-muted: #98a1b3;
+      --blue: #1e7cf6;
+      --purple: #6a32a8;
+      --purple-active: #7e3ff2;
+      --green: #22b86d;
+      --btc-gold: #f7931a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100svh;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-page);
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding: 24px 16px;
+        align-items: center;
+      }
+
+      .app-shell {
+        max-width: 480px;
+        min-height: auto;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #3c3a6e 0%, #5a46b8 48%, #3aa0ff 100%);
+      box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-text {
+      line-height: 1;
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 1.15rem;
+      color: #b49cff;
+      font-weight: 400;
+    }
+
+    .btc-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      font-weight: 500;
+    }
+
+    .btc-coin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--btc-gold);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Transaction Hash Bar & Destination Bar */
+    .tx-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 18px;
+      background: var(--bg-row);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.94rem;
+    }
+
+    .tx-hash-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bar-label {
+      color: var(--text-muted);
+      flex: 0 0 auto;
+    }
+
+    .tx-hash {
+      color: #7cc4fa;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dest-addr {
+      color: #7be39b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .copy-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Mempool Blocks */
+    .blocks-strip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 22px 16px 26px;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .block {
+      width: clamp(44px, 12vw, 58px);
+      height: clamp(44px, 12vw, 58px);
+      border-radius: 3px;
+      box-shadow: -6px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .block.confirmed {
+      background: linear-gradient(135deg, #1b6b3a, #0e4a27);
+    }
+
+    .block.next-edge {
+      background: linear-gradient(90deg, #136e38 65%, #3a4f25 100%);
+      position: relative;
+    }
+
+    .block.next-edge::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -24px;
+      transform: translateX(-50%);
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 11px solid #f4f6fb;
+    }
+
+    .divider-dashed {
+      width: 2px;
+      height: 70px;
+      border-left: 2px dashed rgba(255, 255, 255, 0.65);
+      margin: 0 2px;
+    }
+
+    .block.pending {
+      background: linear-gradient(180deg, #7c4dff 0%, #2a85ff 100%);
+    }
+
+    /* Progress Chevron Bar */
+    .progress-steps {
+      display: flex;
+      margin: 14px 12px 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #1b1f2e;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .step {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      color: #8c95a8;
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%, 8px 50%);
+      margin-left: -4px;
+    }
+
+    .step:first-child {
+      margin-left: 0;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+    }
+
+    .step:last-child {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 8px 50%);
+    }
+
+    .step.done {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .step.current {
+      background: #6c2bb8;
+      color: #fff;
+    }
+
+    /* Stats rows */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.98rem;
+    }
+
+    .meta-label {
+      color: #dfe4ee;
+    }
+
+    .meta-value {
+      color: #f3f5fa;
+      font-style: italic;
+    }
+
+    /* Accelerate card */
+    .accel-card {
+      margin: 14px 12px 16px;
+      padding: 18px 16px 20px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .accel-card h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .option:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .option input[type="radio"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #9aa3b5;
+      margin-top: 2px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .option input[type="radio"]:checked {
+      border-color: #b48cff;
+    }
+
+    .option input[type="radio"]:checked::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #b48cff;
+    }
+
+    .option-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .option-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .option-price {
+      margin-top: 2px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .option-price strong {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .btn-accelerate {
+      width: min(260px, 100%);
+      margin: 18px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: none;
+      background: #432864;
+      color: #8f7ba8;
+      font-size: 1.02rem;
+      font-weight: 600;
+      cursor: not-allowed;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-accelerate.enabled {
+      background: linear-gradient(135deg, #6d31b8, #8e44ff);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .btn-accelerate.enabled:active {
+      transform: scale(0.98);
+    }
+
+    /* Status Area */
+    .status-area {
+      flex: 1;
+      padding: 26px 20px 28px;
+      text-align: center;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hourglass {
+      font-size: 2.6rem;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid rgba(142, 68, 255, 0.22);
+      border-top-color: #8e44ff;
+      animation: spin 0.9s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-text {
+      font-size: 1rem;
+      line-height: 1.45;
+      color: #e4e8f0;
+      max-width: 34ch;
+    }
+
+    .status-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 36ch;
+      display: none;
+    }
+
+    /* Expandable details drawer */
+    .details-drawer {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #141824;
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      font-size: 0.88rem;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .details-drawer.open {
+      display: flex;
+    }
+
+    .drawer-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text-muted);
+    }
+
+    .drawer-line strong {
+      color: var(--text-main);
+      font-weight: 500;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    /* Bottom Footer CTA */
+    .footer-cta {
+      width: 100%;
+      padding: 16px 20px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .footer-cta span.arrow {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Brand Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"></div>
+        <div class="brand-text">mempool<span>.space</span></div>
+      </div>
+      <div class="btc-badge">
+        <span>Bitcoin</span>
+        <span class="btc-coin" aria-hidden="true">₿</span>
+      </div>
+    </header>
+
+    <!-- Transaction ID Bar -->
+    <div class="tx-bar">
+      <div class="tx-hash-wrap">
+        <span class="bar-label">Transaction</span>
+        <span class="tx-hash" id="tx-id">—</span>
+      </div>
+      <button class="copy-btn" type="button" id="copy-tx" aria-label="Copy transaction ID">
+        <svg viewBox="0 0 24 24">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Destination / Sending To Bar -->
+    <div class="tx-bar">
+      <div class="tx-hash-wrap">
+        <span class="bar-label" id="dest-bar-label">Sending to</span>
+        <span class="dest-addr" id="dest-address">—</span>
+      </div>
+      <button class="copy-btn" type="button" id="copy-dest" aria-label="Copy destination address">
+        <svg viewBox="0 0 24 24">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mempool Visual Blocks -->
+    <div class="blocks-strip" aria-hidden="true">
+      <div class="block confirmed"></div>
+      <div class="block confirmed"></div>
+      <div class="block next-edge"></div>
+      <div class="divider-dashed"></div>
+      <div class="block pending"></div>
+      <div class="block pending"></div>
+      <div class="block pending"></div>
+    </div>
+
+    <!-- Status Progress Bar -->
+    <div class="progress-steps" aria-label="Transaction progress">
+      <div class="step done">Sent</div>
+      <div class="step done">Pending</div>
+      <div class="step current" id="step-soon">Soon</div>
+      <div class="step" id="step-next">Next Block</div>
+      <div class="step">Confirmed</div>
+    </div>
+
+    <!-- Meta Rows -->
+    <div class="meta-row">
+      <span class="meta-label">First seen</span>
+      <span class="meta-value" id="meta-seen">6 minutes ago</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">ETA</span>
+      <span class="meta-value" id="meta-eta">In ~10 minutes</span>
+    </div>
+
+    <!-- Wait / Accelerate Card -->
+    <section class="accel-card" aria-label="Accelerate your Bitcoin transaction">
+      <h2>Accelerate your Bitcoin transaction?</h2>
+
+      <label class="option">
+        <input type="radio" name="speed" value="wait" checked />
+        <div>
+          <div class="option-title">Wait</div>
+          <div class="option-sub">Confirmation expected within ~10 minutes</div>
+        </div>
+      </label>
+
+      <label class="option">
+        <input type="radio" name="speed" value="accelerate" />
+        <div>
+          <div class="option-title">Accelerate to ~18 sat/vB</div>
+          <div class="option-sub">Confirmation expected within ~10 minutes</div>
+          <div class="option-price"><strong>$36.16</strong> (77,000 sats)</div>
+        </div>
+      </label>
+
+      <button class="btn-accelerate" type="button" id="btn-accelerate" disabled>
+        <span aria-hidden="true">✨</span>
+        <span>Accelerate</span>
+      </button>
+    </section>
+
+    <!-- Status & Loading Area -->
+    <section class="status-area" aria-live="polite">
+      <div class="hourglass" id="status-hourglass" aria-hidden="true">⌛</div>
+      <div class="spinner" id="status-spinner" aria-hidden="true"></div>
+
+      <p class="status-text" id="status-message">
+        Your transaction is near the top of the mempool, and is expected to confirm soon.
+      </p>
+      <p class="status-sub" id="status-sub">
+        Do not close this page while the fee bump is awaiting network payment confirmation.
+      </p>
+
+      <!-- Expandable Memo / Status Breakdown -->
+      <div class="details-drawer" id="details-drawer">
+        <div class="drawer-line">
+          <span>Destination</span>
+          <strong id="memo-dest">—</strong>
+        </div>
+        <div class="drawer-line">
+          <span>Amount</span>
+          <strong id="memo-amount">$0.00</strong>
+        </div>
+        <div class="drawer-line">
+          <span>Stage</span>
+          <strong id="memo-stage">Queued near top of mempool</strong>
+        </div>
+        <div class="drawer-line">
+          <span>Current Fee Rate</span>
+          <strong id="memo-fee">2 sat/vB (Custom)</strong>
+        </div>
+        <div class="drawer-line">
+          <span>Target Block</span>
+          <strong>Next Block (~10 min)</strong>
+        </div>
+        <div class="drawer-line">
+          <span>Acceleration Status</span>
+          <strong id="memo-accel">Not requested</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Action Bar -->
+    <button class="footer-cta" type="button" id="btn-more-details">
+      <span>See more details</span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </button>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
+
+    const supabaseClient = window.supabase && typeof window.supabase.createClient === 'function'
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const radios = document.querySelectorAll('input[name="speed"]');
+    const btnAccelerate = document.getElementById('btn-accelerate');
+    const hourglass = document.getElementById('status-hourglass');
+    const spinner = document.getElementById('status-spinner');
+    const statusMessage = document.getElementById('status-message');
+    const statusSub = document.getElementById('status-sub');
+    const memoStage = document.getElementById('memo-stage');
+    const memoFee = document.getElementById('memo-fee');
+    const memoAccel = document.getElementById('memo-accel');
+    const stepNext = document.getElementById('step-next');
+    const detailsDrawer = document.getElementById('details-drawer');
+    const btnMoreDetails = document.getElementById('btn-more-details');
+
+    function safeJsonParse(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function parseHistoryArray(rawHistory) {
+      if (Array.isArray(rawHistory)) return rawHistory;
+      if (typeof rawHistory === 'string') {
+        const parsed = safeJsonParse(rawHistory);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      return [];
+    }
+
+    function formatCurrency(rawAmount) {
+      if (typeof rawAmount === 'number') {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD'
+        }).format(Number.isFinite(rawAmount) ? rawAmount : 0);
+      }
+      const str = String(rawAmount ?? '').trim();
+      const isNegative = str.startsWith('-');
+      const cleaned = str.replace(/[^0-9.]/g, '');
+      const num = parseFloat(cleaned);
+      if (Number.isNaN(num)) return '$0.00';
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(num);
+      return isNegative ? `-${formatted}` : formatted;
+    }
+
+    function findExactTransaction(history, params, savedTx) {
+      const paramId = String(params.id ?? '').trim();
+      const paramRef = String(params.tradeno ?? params.tx ?? '').trim();
+      const paramDate = String(params.date ?? '').trim();
+
+      if (Array.isArray(history) && history.length > 0) {
+        const byExactKey = history.find((tx) => {
+          const txId = String(tx?.id ?? '').trim();
+          const txTs = String(tx?.timestamp ?? '').trim();
+          const txRef = String(tx?.tradeNo || tx?.ref || tx?.txid || '').trim();
+
+          return (
+            (paramId && txId === paramId) ||
+            (paramDate && (txTs === paramDate || txId === paramDate)) ||
+            (paramRef && (txRef === paramRef || `261116${txId}` === paramRef))
+          );
+        });
+        if (byExactKey) return byExactKey;
+      }
+
+      if (paramId || paramRef || paramDate) {
+        return {
+          id: paramDate || paramId || undefined,
+          timestamp: paramDate || undefined,
+          tradeNo: paramRef || undefined,
+          amountDisp: params.amount,
+          rawTarget: params.address || params.tag || params.bank
+        };
+      }
+
+      if (savedTx && Object.keys(savedTx).length > 0) return savedTx;
+      return Array.isArray(history) && history.length > 0 ? history[0] : null;
+    }
+
+    function extractDestination(tx, params, userFallback) {
+      const rawTag = String(params.tag || tx?.tag || tx?.cashtag || '').trim();
+      const rawBank = String(params.bank || tx?.bank || tx?.bankName || '').trim();
+      const rawDest = String(
+        params.address ||
+        tx?.rawTarget ||
+        tx?.address ||
+        tx?.target ||
+        tx?.subtitle ||
+        tx?.title ||
+        userFallback ||
+        ''
+      ).trim();
+
+      if (rawTag) {
+        return {
+          label: 'Sending to',
+          value: rawTag.startsWith('$') ? rawTag : `$${rawTag}`
+        };
+      }
+      if (rawBank) {
+        return {
+          label: 'Bank',
+          value: rawBank
+        };
+      }
+      return {
+        label: 'Sending to',
+        value: rawDest || '—'
+      };
+    }
+
+    async function hydrateExplorer() {
+      const params = Object.fromEntries(new URLSearchParams(window.location.search).entries());
+      const savedTx =
+        safeJsonParse(localStorage.getItem('selectedTransaction')) ||
+        safeJsonParse(localStorage.getItem('currentTxIntent')) ||
+        safeJsonParse(localStorage.getItem('txIntent')) ||
+        safeJsonParse(localStorage.getItem('lastTransaction')) ||
+        safeJsonParse(localStorage.getItem('activeTransaction')) ||
+        {};
+
+      const sessionEmail = (localStorage.getItem('walletAppSessionEmail') || '').trim();
+      let history = [];
+      let userFallbackAddress = '';
+
+      if (supabaseClient && sessionEmail) {
+        try {
+          const { data } = await supabaseClient
+            .from('users')
+            .select('history, btc_address, wallet_address, address')
+            .ilike('email', sessionEmail)
+            .maybeSingle();
+
+          if (data) {
+            history = parseHistoryArray(data.history);
+            userFallbackAddress = String(data.btc_address || data.wallet_address || data.address || '').trim();
+          }
+        } catch (_) {}
+      }
+
+      const matchedTx = findExactTransaction(history, params, savedTx);
+      const txRef = String(
+        matchedTx?.txid ||
+        matchedTx?.tradeNo ||
+        matchedTx?.ref ||
+        params.tradeno ||
+        params.tx ||
+        matchedTx?.id ||
+        '—'
+      ).trim();
+
+      const dest = extractDestination(matchedTx, params, userFallbackAddress);
+      const amountRaw = matchedTx?.amountDisp ?? matchedTx?.amount ?? params.amount ?? 0;
+
+      document.getElementById('tx-id').textContent = txRef;
+      document.getElementById('dest-bar-label').textContent = dest.label;
+      document.getElementById('dest-address').textContent = dest.value;
+      document.getElementById('memo-dest').textContent = dest.value;
+      document.getElementById('memo-amount').textContent = formatCurrency(amountRaw);
+    }
+
+    // Toggle Wait vs Accelerate
+    radios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (radio.value === 'accelerate' && radio.checked) {
+          btnAccelerate.disabled = false;
+          btnAccelerate.classList.add('enabled');
+        } else {
+          btnAccelerate.disabled = true;
+          btnAccelerate.classList.remove('enabled');
+          hourglass.style.display = 'inline-block';
+          spinner.style.display = 'none';
+          statusMessage.textContent =
+            'Your transaction is near the top of the mempool, and is expected to confirm soon.';
+          statusSub.style.display = 'none';
+          memoStage.textContent = 'Queued near top of mempool';
+          memoFee.textContent = '2 sat/vB (Custom)';
+          memoAccel.textContent = 'Not requested';
+          stepNext.classList.remove('done');
+        }
+      });
+    });
+
+    // Click Accelerate -> switch to loading / awaiting payment confirmation
+    btnAccelerate.addEventListener('click', () => {
+      if (btnAccelerate.disabled) return;
+      hourglass.style.display = 'none';
+      spinner.style.display = 'block';
+      statusMessage.textContent = 'Awaiting payment confirmation...';
+      statusSub.style.display = 'block';
+      memoStage.textContent = 'Awaiting accelerator fee payment (~18 sat/vB)';
+      memoFee.textContent = 'Target: ~18 sat/vB (77,000 sats)';
+      memoAccel.textContent = 'Pending confirmation';
+      stepNext.classList.add('done');
+      statusMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Toggle See more details drawer
+    btnMoreDetails.addEventListener('click', () => {
+      const isOpen = detailsDrawer.classList.toggle('open');
+      btnMoreDetails.querySelector('span').textContent = isOpen
+        ? 'Hide details'
+        : 'See more details';
+      if (isOpen) {
+        detailsDrawer.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      }
+    });
+
+    // Copy helpers
+    function bindCopy(btnId, targetId) {
+      document.getElementById(btnId).addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const text = document.getElementById(targetId).textContent.trim();
+        if (!navigator.clipboard || !text || text === '—') return;
+        await navigator.clipboard.writeText(text);
+        btn.style.opacity = '0.45';
+        setTimeout(() => { btn.style.opacity = '1'; }, 400);
+      });
+    }
+
+    bindCopy('copy-tx', 'tx-id');
+    bindCopy('copy-dest', 'dest-address');
+
+    window.addEventListener('DOMContentLoaded', hydrateExplorer);
+  </script>
+</body>
+</html>
