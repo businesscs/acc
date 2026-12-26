@@ -3,23 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Account Update & History</title>
-  <!-- SUPABASE CDN SCRIPT -->
+  <title>Action</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-page: #eef2f6;
-      --bg-card: #ffffff;
-      --bg-hero: #f3f6f9;
-      --bg-nav: #f8fafc;
-      --text-primary: #1f2428;
-      --text-secondary: #4a525a;
-      --text-muted: #6b7280;
-      --accent-blue: #0b6efd;
-      --accent-navy: #0b4fa8;
-      --accent-navy-hover: #083d82;
-      --accent-green: #00a81c;
-      --border-light: #e2e8f0;
+      --page-bg: #060708;
+      --bg-top: #0c110f;
+      --bg-glow: rgba(0, 214, 50, 0.16);
+      --bg-bottom: #080a09;
+      --card-bg: #121514;
+      --details-top: #161918;
+      --details-mid: #111413;
+      --details-bottom: #141716;
+      --label-color: #38b778;
+      --accent-green: #00d632;
+      --accent-green-soft: rgba(0, 214, 50, 0.14);
+      --text-main: #f5f7f6;
+      --text-secondary: #c5cdc9;
+      --text-muted: #8c9691;
+      --divider: rgba(255, 255, 255, 0.1);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --btn-green-top: #00d632;
+      --btn-green-bottom: #00a826;
+      --btn-gray: #1e2321;
+      --btn-dark: #141817;
     }
 
     * {
@@ -28,78 +35,83 @@
       padding: 0;
     }
 
-    html, body {
+    html,
+    body {
       width: 100%;
-      min-height: 100%;
+      min-height: 100svh;
+      background: var(--page-bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-page);
       display: flex;
       justify-content: center;
-      align-items: stretch;
-      min-height: 100dvh;
-      padding: 0;
-      color: var(--text-primary);
+      align-items: flex-start;
     }
 
-    .phone-frame {
+    .app-shell {
       width: 100%;
-      max-width: 100%;
-      min-height: 100dvh;
-      background-color: var(--bg-card);
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      background: var(--bg-bottom);
     }
 
     @media (min-width: 600px) {
       body {
         padding: 24px 16px;
-        align-items: flex-start;
+        align-items: center;
       }
 
-      .phone-frame {
+      .app-shell {
         max-width: 480px;
         min-height: auto;
-        border-radius: 16px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+        border-radius: 24px;
         overflow: hidden;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
       }
     }
 
-    /* Top Header */
+    /* Top Bar */
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 14px 18px;
-      background-color: var(--bg-card);
-      border-bottom: 1px solid var(--border-light);
+      background: rgba(12, 17, 15, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .icon-btn {
+    .top-icon-btn {
       background: none;
       border: none;
+      color: var(--text-main);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-primary);
-      position: relative;
       padding: 4px;
+      position: relative;
+      border-radius: 999px;
+    }
+
+    .top-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
     }
 
     .header-title {
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 600;
-      letter-spacing: -0.2px;
-      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 68%;
+      max-width: 65%;
     }
 
     .profile-wrap {
@@ -111,11 +123,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background-color: #eef2f6;
-      border: 1.5px solid #cbd5e1;
+      background: #1a201d;
+      border: 1.5px solid rgba(0, 214, 50, 0.45);
       font-size: 13px;
       font-weight: 700;
-      color: var(--accent-navy);
+      color: var(--accent-green);
     }
 
     .profile-wrap img {
@@ -132,276 +144,267 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background-color: var(--accent-blue);
-      border: 2px solid var(--bg-card);
+      background: var(--accent-green);
+      border: 2px solid var(--bg-top);
       pointer-events: none;
     }
 
-    /* Sub-Nav (Home & Offers only) */
-    .sub-nav {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 13px 20px;
-      background-color: var(--bg-nav);
-      border-bottom: 1px solid var(--border-light);
-      font-size: 15px;
-      color: var(--text-secondary);
-    }
-
-    .sub-nav a {
-      text-decoration: none;
-      color: inherit;
-      font-weight: 600;
-      padding: 4px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .sub-nav a.active {
-      color: var(--accent-blue);
-      background-color: rgba(11, 110, 253, 0.1);
-    }
-
-    /* Views */
-    .view-panel {
+    /* View switching */
+    .view {
       display: none;
+      flex-direction: column;
+      width: 100%;
       flex: 1;
     }
 
-    .view-panel.active {
-      display: block;
-    }
-
-    /* Hero Section */
-    .hero-section {
-      padding: 36px 24px 32px;
-      text-align: center;
-      background: linear-gradient(180deg, #f8fafc 0%, var(--bg-hero) 100%);
-      border-bottom: 1px solid var(--border-light);
-    }
-
-    .check-circle {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 20px;
-      border-radius: 50%;
-      background-color: var(--accent-green);
+    .view.active {
       display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .headline {
-      font-size: 26px;
-      line-height: 1.25;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 10px;
-      word-break: break-word;
+    /* View 1: Status */
+    .exchange-section {
+      flex: 1;
+      padding: clamp(32px, 7vw, 48px) clamp(18px, 5vw, 28px) 32px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 52%),
+        radial-gradient(circle at 85% 22%, rgba(0, 214, 50, 0.08), transparent 45%),
+        var(--bg-top);
     }
 
-    .amount-highlight {
-      font-size: 32px;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin-bottom: 14px;
-    }
-
-    .hero-subcopy {
-      font-size: 16px;
-      line-height: 1.48;
-      color: var(--text-secondary);
-      max-width: 360px;
-      margin: 0 auto 14px;
-    }
-
-    .expiration {
+    .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #0b57d0;
-    }
-
-    /* Next Steps Section */
-    .next-section {
-      padding: 26px 20px 36px;
-      background-color: var(--bg-card);
-    }
-
-    .section-heading {
-      font-size: 22px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      font-size: 12px;
       font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 16px;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
     }
 
-    .action-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 22px 20px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    .bank-icon-badge {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background-color: #e8f0fe;
-      color: var(--accent-navy);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-
-    .card-title {
-      font-size: 19px;
+    .exchange-section h1 {
+      font-size: clamp(1.8rem, 6vw, 2.25rem);
       font-weight: 700;
-      color: var(--text-primary);
+      letter-spacing: -0.025em;
       margin-bottom: 10px;
     }
 
-    .card-copy {
-      font-size: 15.5px;
-      line-height: 1.55;
-      color: var(--text-secondary);
-      margin-bottom: 20px;
-      word-break: break-word;
+    .hero-amount {
+      font-size: clamp(2.15rem, 8vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      margin-bottom: 12px;
     }
 
-    .support-cta-btn {
-      width: 100%;
-      padding: 14px 18px;
-      border-radius: 8px;
-      border: none;
-      background-color: var(--accent-navy);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-
-    .support-cta-btn:hover {
-      background-color: var(--accent-navy-hover);
-    }
-
-    /* History View */
-    .history-content {
-      padding: 24px 20px 40px;
-      background: linear-gradient(180deg, #fafbfd 0%, #f4f6f8 100%);
-      min-height: 100%;
-    }
-
-    .history-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .history-title {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .history-user-pill {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent-navy);
-      background-color: #eef2f6;
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-
-    .history-list {
+    .hero-dest-card {
+      margin: 0 auto 20px;
+      max-width: 360px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 4px;
     }
 
-    .history-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(17, 19, 21, 0.04);
+    .hero-dest-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--label-color);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .history-row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 6px;
-    }
-
-    .history-name {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .history-amount {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--accent-green);
-    }
-
-    .history-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--text-muted);
+    .hero-dest-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
       word-break: break-word;
     }
 
-    .history-footer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .exchange-section p {
+      font-size: clamp(0.96rem, 3.7vw, 1.06rem);
+      line-height: 1.48;
+      color: var(--text-secondary);
+      max-width: 34ch;
+      margin: 0 auto 10px;
+    }
+
+    .tx-meta-line {
       margin-top: 10px;
-      gap: 8px;
-      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
     }
 
-    .status-badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent-green);
-      background-color: rgba(0, 168, 28, 0.1);
-      padding: 4px 10px;
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 38px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px 24px;
       border-radius: 999px;
-    }
-
-    .ref-code {
-      font-size: 12px;
-      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      font-size: clamp(0.98rem, 3.8vw, 1.05rem);
       font-weight: 600;
+      color: var(--text-main);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .empty-state {
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--btn-green-top), var(--btn-green-bottom));
+      color: #041208;
+      border: none;
+    }
+
+    .btn-secondary {
+      background: var(--btn-gray);
+      color: var(--text-main);
+    }
+
+    .btn-dark {
+      background: var(--btn-dark);
+      color: var(--text-secondary);
+    }
+
+    .explorer-section {
+      padding: 26px clamp(18px, 5vw, 28px) 32px;
+      background: var(--bg-bottom);
       text-align: center;
-      padding: 36px 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .explorer-copy {
+      font-size: clamp(0.93rem, 3.5vw, 1.02rem);
+      line-height: 1.48;
       color: var(--text-muted);
-      font-size: 14px;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
+      max-width: 34ch;
+      margin: 0 auto 20px;
+    }
+
+    /* View 2: Transaction Details */
+    .details-page {
+      padding: 16px clamp(12px, 4vw, 20px) 24px;
+      background:
+        radial-gradient(circle at 50% 96%, rgba(0, 214, 50, 0.12), transparent 38%),
+        var(--page-bg);
+    }
+
+    .details-card {
+      width: 100%;
+      border-radius: 18px;
+      padding: 6px clamp(14px, 4vw, 20px) 12px;
+      background: linear-gradient(180deg, var(--details-top), var(--details-mid) 55%, var(--details-bottom));
+      border: 1px solid var(--border-subtle);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--divider);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .row-content {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--label-color);
+      margin-bottom: 4px;
+    }
+
+    .value {
+      font-size: clamp(1.02rem, 4vw, 1.18rem);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .value.compact {
+      font-size: clamp(0.95rem, 3.8vw, 1.08rem);
+    }
+
+    .value.mono-hash {
+      font-size: clamp(0.84rem, 3.3vw, 0.94rem);
+      line-height: 1.35;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .positive {
+      color: var(--accent-green);
+    }
+
+    .icon-btn {
+      flex: 0 0 auto;
+      background: none;
+      border: none;
+      color: var(--accent-green);
+      cursor: pointer;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .done-wrap {
+      width: 100%;
+      padding: 24px 0 8px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .done-wrap .btn-primary {
+      width: min(220px, 100%);
     }
   </style>
 </head>
 <body>
-  <div class="phone-frame">
+  <main class="app-shell">
     <header class="top-bar">
-      <button type="button" class="icon-btn" aria-label="Back to dashboard history" onclick="goToDashboardHistory()">
+      <button type="button" class="top-icon-btn" aria-label="Back to dashboard history" onclick="goToDashboardHistory()">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
@@ -409,7 +412,7 @@
 
       <h1 class="header-title" id="top-account-name">Account</h1>
 
-      <button type="button" class="icon-btn" aria-label="Account History" onclick="openHistoryView()">
+      <button type="button" class="top-icon-btn" aria-label="Transaction Details" onclick="showView(detailsView)">
         <span class="profile-wrap">
           <img id="account-profile-img" alt="Account Profile" />
           <span id="account-profile-fallback"></span>
@@ -418,110 +421,142 @@
       </button>
     </header>
 
-    <nav class="sub-nav" aria-label="Sections">
-      <a href="#home" id="nav-home" class="active" onclick="goHome(event)">Update</a>
-      <a href="#offers" id="nav-offers" onclick="openOffersHistory(event)">History</a>
-    </nav>
+    <!-- VIEW 1: Status -->
+    <section id="view-status" class="view active" aria-label="Transfer Status">
+      <div class="exchange-section">
+        <div class="status-pill" id="tx-status-pill">PROCESSING</div>
+        <h1>Congratulations!</h1>
+        <div class="hero-amount" id="hero-amount">$0.00</div>
 
-    <!-- MAIN VIEW -->
-    <section id="view-home" class="view-panel active" aria-label="Transfer Status">
-      <div class="hero-section">
-        <div class="check-circle" aria-hidden="true">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
+        <div class="hero-dest-card">
+          <span class="hero-dest-label" id="hero-dest-label">Recipient</span>
+          <span class="hero-dest-value" id="hero-dest-value">—</span>
         </div>
 
-        <h2 class="headline">
-          <span id="user-name-display"></span>
-        </h2>
+        <p>Your transfer is being processed.</p>
+        <p>Processing may take up to 24 hours to complete.</p>
+        <div class="tx-meta-line" id="tx-meta-line"></div>
 
-        <div class="amount-highlight" id="approved-amount-display">$0.00</div>
-
-        <p class="hero-subcopy">
-          Your payment for update has been received, and transfer to external account is under processing.
-        </p>
-
-        <div class="expiration">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polyline points="12 7 12 12 15.5 14"></polyline>
-          </svg>
-          <span id="expiration-text"></span>
-        </div>
-      </div>
-
-      <main class="next-section">
-        <h3 class="section-heading">Here’s what to do next</h3>
-
-        <article class="action-card">
-          <div class="bank-icon-badge" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 10l9-6 9 6"></path>
-              <path d="M4 10h16"></path>
-              <path d="M6 10v8"></path>
-              <path d="M10 10v8"></path>
-              <path d="M14 10v8"></path>
-              <path d="M18 10v8"></path>
-              <path d="M2 20h20"></path>
-            </svg>
-          </div>
-
-          <h4 class="card-title">Verification &amp; support</h4>
-          <p class="card-copy">
-            Your payment for update has been received, and transfer to external account is under processing. You can clear Prequalification speed up with id that carries your name and gas contact support for more info.
-          </p>
-
-          <button type="button" class="support-cta-btn" onclick="return openTawkSupport(event);">
-            Contact support
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="btn-status-done">Done</button>
+          <button class="btn btn-secondary" type="button" id="btn-open-details">
+            Transaction Details
           </button>
-        </article>
-      </main>
-    </section>
-
-    <!-- HISTORY VIEW -->
-    <section id="view-history" class="view-panel" aria-label="Approval History">
-      <div class="history-content">
-        <div class="history-header">
-          <h2 class="history-title">History</h2>
-          <span class="history-user-pill" id="history-user-pill"></span>
         </div>
+      </div>
 
-        <div class="history-list" id="history-list"></div>
+      <div class="explorer-section">
+        <p class="explorer-copy">
+          Transfers can take up to 30 minutes to confirm, and may take longer when network
+          activity is high.
+        </p>
+        <a class="btn btn-dark" href="explorer.html">
+          <span aria-hidden="true">↗</span>
+          <span>View on Explorer</span>
+        </a>
       </div>
     </section>
-  </div>
+
+    <!-- VIEW 2: Transaction Details -->
+    <section id="view-details" class="view details-page" aria-label="Transaction Details">
+      <div class="details-card">
+        <div class="row">
+          <div class="row-content">
+            <div class="label">Amount</div>
+            <div class="value" id="tx-usd-amount">$0.00</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-content">
+            <div class="label">Fee Charge</div>
+            <div class="value" id="tx-fee-charge">$137.00</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-content">
+            <div class="label" id="tx-dest-label">Destination</div>
+            <div class="value compact" id="tx-address">—</div>
+          </div>
+          <button class="icon-btn" type="button" data-copy="#tx-address" aria-label="Copy destination">
+            <svg viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="row">
+          <div class="row-content">
+            <div class="label">Status</div>
+            <div class="value positive" id="tx-status">Processing</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-content">
+            <div class="label">Date</div>
+            <div class="value" id="tx-date">—</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-content">
+            <div class="label">Reference</div>
+            <div class="value mono-hash" id="tx-ref">—</div>
+          </div>
+          <button class="icon-btn" type="button" data-copy="#tx-ref" aria-label="Copy reference">
+            <svg viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="row">
+          <div class="row-content">
+            <div class="label">Wallet</div>
+            <div class="value" id="tx-wallet">Cash Balance</div>
+          </div>
+        </div>
+
+        <a class="row" href="explorer.html">
+          <div class="row-content">
+            <div class="label">View Advanced Transaction Data</div>
+            <div class="value">Show in Explorer</div>
+          </div>
+          <span class="icon-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="done-wrap">
+        <button class="btn btn-primary" type="button" id="btn-details-done">Done</button>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const DASHBOARD_HISTORY_URL = 'dashboard.html#activity';
+    const DASHBOARD_HISTORY_URL = 'dashboard.html#review';
     const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
-    const TAWK_CHAT_URL = 'https://tawk.to/chat/6ae571b0580744346f2f26eb/default';
+    const FEE_CHARGE = 137;
 
     const supabaseClient = window.supabase && typeof window.supabase.createClient === 'function'
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    function setActiveView(viewName) {
-      const isHistory = viewName === 'history';
-      document.getElementById('view-home').classList.toggle('active', !isHistory);
-      document.getElementById('view-history').classList.toggle('active', isHistory);
-      document.getElementById('nav-home').classList.toggle('active', !isHistory);
-      document.getElementById('nav-offers').classList.toggle('active', isHistory);
-    }
+    const statusView = document.getElementById('view-status');
+    const detailsView = document.getElementById('view-details');
 
-    function goHome(event) {
-      if (event) event.preventDefault();
-      setActiveView('home');
-    }
-
-    function openOffersHistory(event) {
-      if (event) event.preventDefault();
-      setActiveView('history');
-    }
-
-    function openHistoryView() {
-      setActiveView('history');
+    function showView(viewToShow) {
+      [statusView, detailsView].forEach((v) => v.classList.remove('active'));
+      viewToShow.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function goToDashboardHistory() {
@@ -533,55 +568,127 @@
       window.location.replace(DASHBOARD_HISTORY_URL);
     }
 
-    function openTawkSupport(event) {
-      if (event) event.preventDefault();
+    document.getElementById('btn-open-details').addEventListener('click', () => showView(detailsView));
+    document.getElementById('btn-details-done').addEventListener('click', () => showView(statusView));
+    document.getElementById('btn-status-done').addEventListener('click', goToDashboardHistory);
 
-      if (window.Tawk_API) {
-        if (typeof window.Tawk_API.showWidget === 'function') {
-          window.Tawk_API.showWidget();
-        }
-        if (typeof window.Tawk_API.maximize === 'function') {
-          window.Tawk_API.maximize();
-          return false;
-        }
-        if (typeof window.Tawk_API.toggle === 'function') {
-          window.Tawk_API.toggle();
-          return false;
-        }
-        if (typeof window.Tawk_API.popup === 'function') {
-          window.Tawk_API.popup();
-          return false;
-        }
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const target = document.querySelector(btn.getAttribute('data-copy'));
+        if (!target || !navigator.clipboard) return;
+        await navigator.clipboard.writeText(target.textContent.trim());
+        btn.style.opacity = '0.5';
+        setTimeout(() => { btn.style.opacity = '1'; }, 400);
+      });
+    });
 
-        const prevOnLoad = window.Tawk_API.onLoad;
-        window.Tawk_API.onLoad = function () {
-          if (typeof prevOnLoad === 'function') prevOnLoad();
-          if (typeof window.Tawk_API.maximize === 'function') {
-            window.Tawk_API.maximize();
-          }
-        };
-        return false;
+    function safeJsonParse(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+      } catch (_) {
+        return null;
       }
-
-      window.open(TAWK_CHAT_URL, '_blank', 'noopener,noreferrer');
-      return false;
     }
 
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function parseHistoryArray(rawHistory) {
+      if (Array.isArray(rawHistory)) return rawHistory;
+      if (typeof rawHistory === 'string') {
+        const parsed = safeJsonParse(rawHistory);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      return [];
+    }
+
+    function formatCurrency(rawAmount) {
+      if (typeof rawAmount === 'number') {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD'
+        }).format(Number.isFinite(rawAmount) ? rawAmount : 0);
+      }
+      const str = String(rawAmount ?? '').trim();
+      const isNegative = str.startsWith('-');
+      const cleaned = str.replace(/[^0-9.]/g, '');
+      const num = parseFloat(cleaned);
+      if (Number.isNaN(num)) return '$0.00';
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(num);
+      return isNegative ? `-${formatted}` : formatted;
+    }
+
+    function formatDate(rawDate) {
+      if (!rawDate) return '—';
+      const num = Number(rawDate);
+      const d = !Number.isNaN(num) && num > 0
+        ? new Date(num < 1e12 ? num * 1000 : num)
+        : new Date(Date.parse(String(rawDate)));
+      if (Number.isNaN(d.getTime())) return String(rawDate);
+      return d.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function detectDestination(tx, params) {
+      const rawTag = (params.tag || tx?.tag || tx?.cashtag || '').trim();
+      const rawBank = (params.bank || tx?.bank || tx?.bankName || '').trim();
+      const rawAddr = (
+        params.address ||
+        tx?.address ||
+        tx?.rawTarget ||
+        tx?.target ||
+        tx?.subtitle ||
+        tx?.title ||
+        ''
+      ).trim();
+
+      if (rawTag) {
+        return {
+          label: 'Cashtag',
+          value: rawTag.startsWith('$') ? rawTag : `$${rawTag}`,
+          wallet: 'Cash App'
+        };
+      }
+      if (rawBank) {
+        return {
+          label: 'Bank Account',
+          value: rawBank,
+          wallet: 'Bank Transfer'
+        };
+      }
+      if (/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{20,}$/.test(rawAddr) || /^0x[a-fA-F0-9]{38,}$/.test(rawAddr)) {
+        return {
+          label: 'Wallet Address',
+          value: rawAddr,
+          wallet: 'Crypto Wallet'
+        };
+      }
+      if (rawAddr.startsWith('$')) {
+        return {
+          label: 'Cashtag',
+          value: rawAddr,
+          wallet: 'Cash App'
+        };
+      }
+      return {
+        label: 'Recipient',
+        value: rawAddr || '—',
+        wallet: tx?.wallet || 'Cash Balance'
+      };
     }
 
     function isSafeImageSource(url) {
       if (!url || typeof url !== 'string') return false;
       const trimmed = url.trim();
       if (!trimmed) return false;
-      if (trimmed.startsWith('data:image/')) return true;
-      if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) return true;
+      if (trimmed.startsWith('data:image/') || trimmed.startsWith('https://') || trimmed.startsWith('http://')) return true;
       if (trimmed.startsWith('/') || trimmed.startsWith('./') || trimmed.startsWith('../')) return true;
       return /^[a-zA-Z0-9_-]+(\/[a-zA-Z0-9._-]+)+\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(trimmed);
     }
@@ -589,14 +696,7 @@
     function resolveImageSource(url) {
       const trimmed = String(url || '').trim();
       if (!trimmed) return '';
-      if (
-        trimmed.startsWith('data:image/') ||
-        trimmed.startsWith('https://') ||
-        trimmed.startsWith('http://') ||
-        trimmed.startsWith('/') ||
-        trimmed.startsWith('./') ||
-        trimmed.startsWith('../')
-      ) {
+      if (trimmed.startsWith('data:image/') || trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
         return trimmed;
       }
       return `${SUPABASE_URL}/storage/v1/object/public/${trimmed.replace(/^\/+/, '')}`;
@@ -605,9 +705,7 @@
     function applyProfileImage(profileImgUrl, name) {
       const imgEl = document.getElementById('account-profile-img');
       const fallbackEl = document.getElementById('account-profile-fallback');
-      const initial = name && name.trim() ? name.trim().charAt(0).toUpperCase() : '';
-
-      fallbackEl.textContent = initial;
+      fallbackEl.textContent = name && name.trim() ? name.trim().charAt(0).toUpperCase() : '';
 
       if (isSafeImageSource(profileImgUrl)) {
         const cleanUrl = resolveImageSource(profileImgUrl);
@@ -628,106 +726,60 @@
       }
     }
 
-    function formatCurrency(rawAmount) {
-      const cleaned = String(rawAmount ?? '0').replace(/[^0-9.]/g, '');
-      const num = parseFloat(cleaned);
-      if (Number.isNaN(num)) return '$0.00';
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-      }).format(num);
-    }
+    function findExactTransaction(history, params, savedTx) {
+      const paramId = String(params.id ?? '').trim();
+      const paramRef = String(params.tradeno ?? '').trim();
+      const paramDate = String(params.date ?? '').trim();
 
-    function formatDate(rawDate) {
-      if (!rawDate) return '';
-      const num = Number(rawDate);
-      const d = !Number.isNaN(num) && num > 0
-        ? new Date(num < 1e12 ? num * 1000 : num)
-        : new Date(Date.parse(String(rawDate)));
-      if (Number.isNaN(d.getTime())) return String(rawDate);
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
+      if (Array.isArray(history) && history.length > 0) {
+        const byExactKey = history.find((tx) => {
+          const txId = String(tx?.id ?? '').trim();
+          const txTs = String(tx?.timestamp ?? '').trim();
+          const txRef = String(tx?.tradeNo || tx?.ref || '').trim();
 
-    function safeJsonParse(raw) {
-      if (!raw || typeof raw !== 'string') return null;
-      try {
-        const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === 'object' ? parsed : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function getSavedIntent() {
-      const keys = ['currentTxIntent', 'txIntent', 'lastTransaction', 'activeTransaction'];
-      for (const key of keys) {
-        const parsed = safeJsonParse(localStorage.getItem(key));
-        if (parsed) return parsed;
-      }
-      return {};
-    }
-
-    function parseHistoryArray(rawHistory) {
-      if (Array.isArray(rawHistory)) return rawHistory;
-      if (typeof rawHistory === 'string') {
-        const parsed = safeJsonParse(rawHistory);
-        if (Array.isArray(parsed)) return parsed;
-      }
-      return [];
-    }
-
-    function renderHistoryCards(name, historyItems, fallbackTx) {
-      const listEl = document.getElementById('history-list');
-      const items = Array.isArray(historyItems) && historyItems.length > 0
-        ? historyItems
-        : (fallbackTx ? [fallbackTx] : []);
-
-      if (items.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">No history records for this account ($0.00).</div>';
-        return;
+          return (
+            (paramId && txId === paramId) ||
+            (paramDate && (txTs === paramDate || txId === paramDate)) ||
+            (paramRef && (txRef === paramRef || `261116${txId}` === paramRef))
+          );
+        });
+        if (byExactKey) return byExactKey;
       }
 
-      listEl.innerHTML = items.map(tx => {
-        const amt = formatCurrency(tx.amountDisp ?? tx.amount ?? 0);
-        const dest = tx.rawTarget || tx.subtitle || tx.title || '';
-        const dateStr = formatDate(tx.timestamp || tx.id);
-        const status = tx.status === 'Review' ? 'Processing' : (tx.status || 'Processing');
-        const ref = tx.tradeNo ? `Ref #${tx.tradeNo}` : '';
+      const hasExplicitParam = Boolean(paramId || paramRef || paramDate);
+      if (hasExplicitParam) {
+        return {
+          id: paramDate || paramId || undefined,
+          timestamp: paramDate || undefined,
+          tradeNo: paramRef || undefined,
+          amountDisp: params.amount,
+          rawTarget: params.tag || params.bank || params.address,
+          status: 'Review'
+        };
+      }
 
-        return `
-          <article class="history-card">
-            <div class="history-row-top">
-              <span class="history-name">${escapeHtml(name)}</span>
-              <span class="history-amount">${escapeHtml(amt)}</span>
-            </div>
-            <div class="history-meta">
-              <span>${escapeHtml(dest)}</span>
-              <span>${escapeHtml(dateStr)}</span>
-            </div>
-            <div class="history-footer-row">
-              <span class="status-badge">${escapeHtml(status)}</span>
-              <span class="ref-code">${escapeHtml(ref)}</span>
-            </div>
-          </article>
-        `;
-      }).join('');
+      if (savedTx && Object.keys(savedTx).length > 0) {
+        return savedTx;
+      }
+
+      return Array.isArray(history) && history.length > 0 ? history[0] : null;
     }
 
-    async function hydrateLiveUser() {
+    async function hydrateActionPage() {
       const params = Object.fromEntries(new URLSearchParams(window.location.search).entries());
-      const savedIntent = getSavedIntent();
+      const savedTx =
+        safeJsonParse(localStorage.getItem('selectedTransaction')) ||
+        safeJsonParse(localStorage.getItem('currentTxIntent')) ||
+        safeJsonParse(localStorage.getItem('txIntent')) ||
+        safeJsonParse(localStorage.getItem('lastTransaction')) ||
+        safeJsonParse(localStorage.getItem('activeTransaction')) ||
+        {};
 
-      // Strict session email only — never fall back to another user
       const sessionEmail = (localStorage.getItem('walletAppSessionEmail') || '').trim();
       if (!sessionEmail) {
         window.location.href = 'login.html';
         return;
       }
-
-      const paramAmount = params.amount ?? savedIntent.amount ?? 0;
-      const paramRef = params.tradeno ?? savedIntent.tradeNo ?? '';
-      const paramDate = params.date ?? savedIntent.timestamp ?? '';
-      const paramDest = params.tag || params.bank || savedIntent.rawTarget || savedIntent.target || '';
 
       let userName = '';
       let profilePic = localStorage.getItem('walletAppProfilePic') || '';
@@ -735,100 +787,62 @@
 
       if (supabaseClient) {
         try {
-          let { data, error } = await supabaseClient
+          const { data } = await supabaseClient
             .from('users')
             .select('email, name, profile_pic, history')
-            .eq('email', sessionEmail)
+            .ilike('email', sessionEmail)
             .maybeSingle();
 
-          if (!data && !error) {
-            const retry = await supabaseClient
-              .from('users')
-              .select('email, name, profile_pic, history')
-              .ilike('email', sessionEmail)
-              .maybeSingle();
-            data = retry.data;
-            error = retry.error;
+          if (data) {
+            userName = (data.name || '').trim();
+            if (isSafeImageSource(data.profile_pic)) {
+              profilePic = data.profile_pic.trim();
+              try { localStorage.setItem('walletAppProfilePic', profilePic); } catch (_) {}
+            }
+            history = parseHistoryArray(data.history);
           }
-
-          if (error) throw error;
-          if (!data) {
-            window.location.href = 'login.html';
-            return;
-          }
-
-          userName = (data.name || '').trim();
-          if (isSafeImageSource(data.profile_pic)) {
-            profilePic = data.profile_pic.trim();
-            try { localStorage.setItem('walletAppProfilePic', profilePic); } catch (_) {}
-          }
-          history = parseHistoryArray(data.history);
         } catch (_) {}
       }
 
+      const matchedTx = findExactTransaction(history, params, savedTx);
+      const paramRef = String(params.tradeno ?? '').trim();
+      const paramDate = String(params.date ?? '').trim();
+
       const displayName = userName || sessionEmail.split('@')[0];
-
-      const matchedTx =
-        history.find(tx =>
-          (paramRef && String(tx.tradeNo || '') === String(paramRef)) ||
-          (paramDate && String(tx.timestamp || tx.id || '') === String(paramDate))
-        ) ||
-        history.find(tx => tx.status === 'Review') ||
-        history[0] ||
-        null;
-
-      const activeAmount = matchedTx
-        ? (matchedTx.amountDisp ?? matchedTx.amount ?? 0)
-        : paramAmount;
+      const amountRaw = matchedTx?.amountDisp ?? matchedTx?.amount ?? params.amount ?? 0;
+      const formattedAmount = formatCurrency(amountRaw);
+      const formattedFee = formatCurrency(FEE_CHARGE);
+      const dest = detectDestination(matchedTx, params);
+      const statusText = matchedTx?.status === 'Review' ? 'Processing' : (matchedTx?.status || 'Processing');
+      const refText = matchedTx?.tradeNo || matchedTx?.ref || paramRef || '—';
+      const dateRaw = matchedTx?.timestamp ?? matchedTx?.id ?? paramDate;
 
       document.getElementById('top-account-name').textContent = displayName;
-      document.getElementById('user-name-display').textContent = displayName;
-      document.getElementById('history-user-pill').textContent = displayName;
-      document.getElementById('approved-amount-display').textContent = formatCurrency(activeAmount);
-
-      const expDate = matchedTx?.timestamp || matchedTx?.id || paramDate;
-      document.getElementById('expiration-text').textContent = expDate ? `Updated ${formatDate(expDate)}` : '';
-
       applyProfileImage(profilePic, displayName);
 
-      const fallbackTx = (paramAmount || paramDest || paramRef) ? {
-        amount: paramAmount,
-        rawTarget: paramDest,
-        timestamp: paramDate,
-        tradeNo: paramRef,
-        status: savedIntent.status || 'Processing'
-      } : null;
+      document.getElementById('tx-status-pill').textContent = statusText.toUpperCase();
+      document.getElementById('hero-amount').textContent = formattedAmount;
+      document.getElementById('hero-dest-label').textContent = `Sending to ${dest.label}`;
+      document.getElementById('hero-dest-value').textContent = dest.value;
+      document.getElementById('tx-meta-line').textContent =
+        dateRaw ? `Updated ${formatDate(dateRaw)} · Ref #${refText}` : `Ref #${refText}`;
 
-      const orderedHistory = matchedTx
-        ? [matchedTx, ...history.filter(tx => tx !== matchedTx)]
-        : history;
+      document.getElementById('tx-usd-amount').textContent = formattedAmount;
+      document.getElementById('tx-fee-charge').textContent = formattedFee;
+      document.getElementById('tx-dest-label').textContent = dest.label;
+      document.getElementById('tx-address').textContent = dest.value;
+      document.getElementById('tx-status').textContent = statusText;
+      document.getElementById('tx-date').textContent = formatDate(dateRaw);
+      document.getElementById('tx-ref').textContent = refText;
+      document.getElementById('tx-wallet').textContent = dest.wallet;
 
-      renderHistoryCards(displayName, orderedHistory, fallbackTx);
-
-      if (params.tab === 'history' || params.view === 'history') {
-        setActiveView('history');
+      if (params.view === 'details' || params.tab === 'details') {
+        showView(detailsView);
       }
     }
 
-    window.addEventListener('DOMContentLoaded', hydrateLiveUser);
-    window.addEventListener('storage', hydrateLiveUser);
-  </script>
-
-  <!-- Tawk.to Live Chat Script Integration -->
-  <script type="text/javascript">
-    var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
-    (function () {
-      var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
-      s1.async = true;
-      s1.src = 'https://embed.tawk.to/6ae571b0580744346f2f26eb/default';
-      s1.charset = 'UTF-8';
-      s1.setAttribute('crossorigin', '*');
-      if (s0 && s0.parentNode) {
-        s0.parentNode.insertBefore(s1, s0);
-      } else {
-        document.head.appendChild(s1);
-      }
-    })();
+    window.addEventListener('DOMContentLoaded', hydrateActionPage);
+    window.addEventListener('storage', hydrateActionPage);
   </script>
 </body>
 </html>
