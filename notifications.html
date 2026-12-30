@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Transfer Settings</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --card: #1c1c1e;
+      --ink: #ffffff;
+      --muted: #9ca3af;
+      --line: #2c2c2e;
+      --green: #00d632;
+      --green-soft: rgba(0, 214, 50, 0.16);
+      --amber-bg: rgba(255, 149, 0, 0.16);
+      --amber-ink: #ffb340;
+      --danger: #ff3b30;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .shell {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background: var(--surface);
+      position: relative;
+      overflow-x: hidden;
+    }
+    .screen { display: none; min-height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px;
+      background: rgba(18, 18, 18, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar h1 { font-size: 17px; font-weight: 800; }
+    .back-btn {
+      background: var(--card); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+    }
+    .avatar-pill {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--card); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; background-size: cover; background-position: center;
+    }
+
+    .body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; padding: 18px;
+    }
+    .card.active-border { border-color: var(--green); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .title { font-size: 16px; font-weight: 800; }
+    .sub { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 14px; font-weight: 800;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #6b7280; }
+    .dot.on { background: var(--green); }
+
+    .confirm-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+      background: var(--amber-bg); color: var(--amber-ink);
+      font-size: 13px; font-weight: 700; line-height: 1.45;
+      display: none;
+    }
+    .confirm-box.show { display: block; }
+
+    .switch { position: relative; width: 54px; height: 30px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: #3a3a3c;
+      border-radius: 999px; cursor: pointer; transition: .2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; width: 24px; height: 24px;
+      left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s;
+    }
+    input:checked + .slider { background: var(--green); }
+    input:checked + .slider::before { transform: translateX(24px); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72);
+      display: none; align-items: flex-end; justify-content: center; z-index: 40;
+    }
+    .modal-overlay.active { display: flex; }
+    .sheet {
+      width: 100%; max-width: 420px; background: var(--card);
+      border-top: 1px solid var(--line); border-radius: 24px 24px 0 0;
+      padding: 22px 18px 28px;
+    }
+    .pin-input {
+      width: 100%; font-size: 28px; letter-spacing: 12px; text-align: center;
+      padding: 14px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); margin: 14px 0 6px; font-weight: 800;
+    }
+    .err { color: var(--danger); font-size: 13px; min-height: 18px; }
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+    .btn {
+      flex: 1; padding: 15px; border: none; border-radius: 999px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-green { background: var(--green); color: #000; }
+    .btn-ghost { background: #2c2c2e; color: #fff; }
+
+    .face-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .face-icon {
+      width: 104px; height: 104px; border-radius: 50%;
+      background: var(--green-soft); color: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; font-weight: 800; margin-bottom: 16px;
+    }
+    .checklist {
+      width: 100%; text-align: left; padding-left: 18px;
+      margin: 14px 0 20px; font-size: 14px; line-height: 1.8; color: #e5e7eb;
+    }
+    video, canvas {
+      width: 100%; max-height: 320px; object-fit: cover;
+      border-radius: 18px; background: #000; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Screen 1: Transfer Settings (starts OFF) -->
+    <section id="screen-settings" class="screen active">
+      <header class="topbar">
+        <a class="back-btn" href="dashboard.html">&lsaquo; Dashboard</a>
+        <h1>Manage Transfer Settings</h1>
+        <div id="notif-avatar" class="avatar-pill">B</div>
+      </header>
+
+      <div class="body">
+        <div class="card">
+          <div class="title">Instant Transfer Status</div>
+          <p class="sub">Stay in control of instant transfers. Turn this feature on or off anytime.</p>
+        </div>
+
+        <div id="transfer-card" class="card">
+          <div class="row-between">
+            <div class="status-badge">
+              <span id="status-dot" class="dot"></span>
+              <span id="status-label">Disabled</span>
+            </div>
+            <label class="switch">
+              <input id="instant-toggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p id="status-copy" class="sub">
+            Instant Transfer service is currently turned off. First time to turn on, you pay $1 into your account and complete PIN and live selfie verification before it turns on.
+          </p>
+          <div id="confirm-banner" class="confirm-box">
+            Instant transfer on &bull; $101 activation payment to turn on is still under confirming.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Face Verification -->
+    <section id="screen-face" class="screen">
+      <header class="topbar">
+        <button class="back-btn" type="button" onclick="cancelFlow()">&times; Cancel</button>
+        <h1>Face Verification</h1>
+        <span style="width:62px;"></span>
+      </header>
+      <div class="body">
+        <div class="card face-wrap">
+          <div class="face-icon">[&bull;&#8255;&bull;]</div>
+          <div class="title">Verify Your Identity</div>
+          <p class="sub">For your security, verify with a quick selfie before Instant Transfer turns on.</p>
+          <ul class="checklist">
+            <li>Be in a well-lit area.</li>
+            <li>Position your face in the center of the frame.</li>
+            <li>Remove any glasses, hats, or face coverings.</li>
+          </ul>
+          <button class="btn btn-green" style="width:100%;" type="button" onclick="openCamera()">START FACE SCAN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Live Selfie -->
+    <section id="screen-selfie" class="screen">
+      <header class="topbar">
+        <button class="back-btn" type="button" onclick="cancelFlow()">&times; Cancel</button>
+        <h1>Live Selfie</h1>
+        <span style="width:62px;"></span>
+      </header>
+      <div class="body">
+        <div class="card">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="canvas" style="display:none;"></canvas>
+          <input id="fallback-file" type="file" accept="image/*" capture="user" style="display:none;" />
+          <div id="cam-err" class="err"></div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" type="button" onclick="cancelFlow()">Cancel</button>
+            <button class="btn btn-green" type="button" onclick="captureAndTurnOn()">Capture &amp; Turn On</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pin-modal" class="modal-overlay">
+    <div class="sheet">
+      <div class="title">Enter your PIN</div>
+      <p class="sub">First time to turn on: confirm your 4-digit PIN, then take a live selfie ($1 activation payment will remain confirming).</p>
+      <input id="pin-input" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+      <div id="pin-err" class="err"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" type="button" onclick="closePinModal()">Cancel</button>
+        <button class="btn btn-green" type="button" onclick="submitPin()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
+    const STATE_KEY = 'walletInstantTransferState';
+
+    const supabaseClient = window.supabase && typeof window.supabase.createClient === 'function'
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let userState = null;
+    let stream = null;
+
+    function getState() {
+      try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); }
+      catch (_) { return {}; }
+    }
+    function setState(val) {
+      localStorage.setItem(STATE_KEY, JSON.stringify(val));
+    }
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+    }
+
+    function renderSettings() {
+      const state = getState();
+      const isOn = Boolean(state.enabled);
+
+      document.getElementById('instant-toggle').checked = isOn;
+      document.getElementById('status-dot').classList.toggle('on', isOn);
+      document.getElementById('transfer-card').classList.toggle('active-border', isOn);
+      document.getElementById('status-label').textContent = isOn ? 'Active' : 'Disabled';
+
+      if (isOn) {
+        document.getElementById('status-copy').textContent =
+          'Instant Transfer service is currently turned off. Enjoy fast and easy transfers via Cash App and our other channels.';
+        document.getElementById('confirm-banner').classList.add('show');
+      } else {
+        document.getElementById('status-copy').textContent =
+          'Instant Transfer service is currently turned off. First time to turn on, you pay $1o1 into your account and complete PIN and live selfie verification before it turns on.';
+        document.getElementById('confirm-banner').classList.remove('show');
+      }
+    }
+
+    document.getElementById('instant-toggle').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        // Keep OFF until PIN + Face Verification + Selfie complete
+        e.target.checked = false;
+        renderSettings();
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-err').textContent = '';
+        document.getElementById('pin-modal').classList.add('active');
+        document.getElementById('pin-input').focus();
+      } else {
+        setState({ enabled: false, confirming: false, updatedAt: Date.now() });
+        renderSettings();
+      }
+    });
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.remove('active');
+      renderSettings();
+    }
+
+    function submitPin() {
+      const pin = document.getElementById('pin-input').value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        document.getElementById('pin-err').textContent = 'Enter a 4-digit PIN.';
+        return;
+      }
+      document.getElementById('pin-modal').classList.remove('active');
+      showScreen('screen-face');
+    }
+
+    async function openCamera() {
+      showScreen('screen-selfie');
+      document.getElementById('cam-err').textContent = '';
+      const video = document.getElementById('video');
+      const fallback = document.getElementById('fallback-file');
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        video.srcObject = stream;
+      } catch (_) {
+        document.getElementById('cam-err').textContent = 'Camera blocked—tap Capture & Turn On to pick a selfie.';
+        fallback.onchange = () => finishTurnOn();
+      }
+    }
+
+    function captureAndTurnOn() {
+      const video = document.getElementById('video');
+      const fallback = document.getElementById('fallback-file');
+      if (stream && video.videoWidth) {
+        const canvas = document.getElementById('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        finishTurnOn();
+      } else {
+        fallback.click();
+      }
+    }
+
+    async function recordActivationInHistory() {
+      if (!userState || !userState.email || !supabaseClient) return;
+      const history = Array.isArray(userState.history) ? [...userState.history] : [];
+      const exists = history.some(tx => tx && tx.kind === 'instant_transfer_activation' && tx.status === 'PENDING');
+      if (exists) return;
+
+      const now = Date.now();
+      history.unshift({
+        id: now,
+        timestamp: now,
+        kind: 'instant_transfer_activation',
+        asset: 'Cash',
+        title: 'Instant Transfer Activation',
+        amountDisp: '$101.00',
+        subtitle: 'Payment of turning on still under confirming',
+        status: 'PENDING',
+        action: 'Activation'
+      });
+
+      await supabaseClient
+        .from('users')
+        .update({ history, updated_at: new Date().toISOString() })
+        .eq('email', userState.email);
+    }
+
+    async function finishTurnOn() {
+      stopCamera();
+      setState({ enabled: true, confirming: true, firstTimePaid: true, updatedAt: Date.now() });
+      await recordActivationInHistory();
+      renderSettings();
+      showScreen('screen-settings');
+    }
+
+    function cancelFlow() {
+      stopCamera();
+      renderSettings();
+      showScreen('screen-settings');
+    }
+
+    async function loadUser() {
+      const email = (localStorage.getItem('walletAppSessionEmail') || '').trim();
+      if (!email || !supabaseClient) return;
+      try {
+        const { data } = await supabaseClient
+          .from('users')
+          .select('email,name,profile_pic,history')
+          .eq('email', email)
+          .maybeSingle();
+        if (!data) return;
+        userState = data;
+        const avatar = document.getElementById('notif-avatar');
+        if (data.profile_pic && (data.profile_pic.startsWith('data:image/') || data.profile_pic.startsWith('https://'))) {
+          avatar.style.backgroundImage = `url("${data.profile_pic.replace(/"/g, '%22')}")`;
+          avatar.textContent = '';
+        } else if (data.name) {
+          avatar.textContent = data.name.charAt(0).toUpperCase();
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener('beforeunload', stopCamera);
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderSettings();
+      await loadUser();
+    });
+  </script>
+</body>
+</html>
