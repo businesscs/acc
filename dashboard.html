@@ -60,6 +60,11 @@ body { background-color: #000000; display: flex; justify-content: center; align-
 /* MONEY / HOME DASHBOARD (DARK GRID STYLE) */
 .money-header-dark { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 10px 20px; }
 .money-title-dark { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; color: #ffffff; }
+.header-actions-group { display: flex; align-items: center; gap: 10px; }
+.notif-btn-dark { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #333; background-color: #2c2c2e; display: flex; justify-content: center; align-items: center; cursor: pointer; color: #ffffff; }
+.notif-btn-dark:active { background-color: #3a3a3c; }
+.notif-badge { position: absolute; top: -4px; right: -4px; background-color: #00d632; color: #000000; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 10px; line-height: 1; }
+.notif-badge.hidden { display: none; }
 .profile-btn-dark { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #333; background-color: #2c2c2e; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 14px; cursor: pointer; text-transform: uppercase; overflow: hidden; background-size: cover; background-position: center; color: #fff; }
 
 .dashboard-scroll-body { padding: 10px 16px 24px 16px; }
@@ -678,7 +683,13 @@ body { background-color: #000000; display: flex; justify-content: center; align-
     <div id="screen-money" class="screen active">
         <div class="money-header-dark">
             <div class="money-title-dark">Money</div>
-            <div class="profile-btn-dark" id="user-avatar-btn" onclick="openProfileModal()">B</div>
+            <div class="header-actions-group">
+                <button id="notifications-btn" type="button" class="notif-btn-dark" onclick="openNotificationsPage()" aria-label="Notifications">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span id="notifications-badge" class="notif-badge hidden">0</span>
+                </button>
+                <div class="profile-btn-dark" id="user-avatar-btn" onclick="openProfileModal()">B</div>
+            </div>
         </div>
 
         <div class="dashboard-scroll-body">
@@ -1103,7 +1114,7 @@ body { background-color: #000000; display: flex; justify-content: center; align-
                         <div class="chevron">&rsaquo;</div>
                     </a>
 
-                    <a href="#" class="settings-menu-item" onclick="alert('Notification settings updated'); return false;">
+                    <a href="notifications.html" class="settings-menu-item" onclick="closeProfileModal();">
                         <div class="settings-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                         </div>
@@ -1211,7 +1222,7 @@ body { background-color: #000000; display: flex; justify-content: center; align-
         <div class="nav-badge" id="history-badge">0</div>
       </a>
     </div>
-    <script>
+       <script>
 // --- SUPABASE INITIALIZATION ---
 const SUPABASE_URL = 'https://bwjpezonaponhonuhxuc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_MxOTCfQS4TB_bIDHSdkmIQ_bM0YFDU1';
@@ -1240,6 +1251,32 @@ function escapeHtml(value) {
 function isValidSafeImageUrl(url) {
     if (!url || typeof url !== 'string') return false;
     return url.startsWith('data:image/') || url.startsWith('https://') || url.startsWith('http://');
+}
+
+// --- NOTIFICATIONS LINKING & BADGE SYNC ---
+function openNotificationsPage() {
+    window.location.href = 'notifications.html';
+}
+
+function getInstantTransferState() {
+    try {
+        return JSON.parse(localStorage.getItem('walletInstantTransferState') || '{}');
+    } catch (_) {
+        return {};
+    }
+}
+
+function syncNotificationsBadge() {
+    const badge = document.getElementById('notifications-badge');
+    if (!badge) return;
+    const state = getInstantTransferState();
+    const pendingCount = (state.enabled && state.confirming) ? 1 : 0;
+    const reviewCount = (userState && Array.isArray(userState.history))
+        ? userState.history.filter(t => t.status === 'Review').length
+        : 0;
+    const total = pendingCount + reviewCount;
+    badge.innerText = total > 99 ? '99+' : String(total);
+    badge.classList.toggle('hidden', total === 0);
 }
 
 // --- TAWK.TO SUPPORT HELPER (HIDDEN ON DASHBOARD, OPENED FROM PROFILE & RECEIPTS) ---
@@ -1338,6 +1375,8 @@ async function saveUserData(updatedUser) {
 
 // --- INITIALIZATION & SUPABASE DATA FETCH ---
 window.addEventListener('DOMContentLoaded', async () => {
+    syncNotificationsBadge();
+
     const userEmail = (localStorage.getItem('walletAppSessionEmail') || '').trim();
     if (!userEmail) {
         window.location.href = 'login.html';
@@ -1370,6 +1409,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             saveUserData(userState);
             renderHistory();
         }
+        syncNotificationsBadge();
     }, 10000);
 });
 
@@ -1490,6 +1530,7 @@ function updateAllUI() {
     document.getElementById('btc-holding-fiat').innerText = `${formatFiat(btcFiatVal)} USD`;
 
     document.getElementById('history-badge').innerText = userState.history ? userState.history.length : 0;
+    syncNotificationsBadge();
 
     renderHistory();
 }
@@ -2086,3 +2127,5 @@ function executeSend() {
 </script>
 </body>
 </html>
+
+    </div>
